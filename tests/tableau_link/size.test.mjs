@@ -35,7 +35,26 @@ for (const [w, h] of [[1100, 700], [1280, 720], [1440, 900], [1920, 1080]]) {
   check(m.search >= 320, `${w}x${h}: search panel keeps at least 320 px`, `${m.search} px`);
 }
 { const m = await measure(900, 1000); check(m.device === "desktop" && m.w >= 800, "900 px stacked layout: full width desktop frame", JSON.stringify(m)); }
-{ const m = await measure(390, 844); check(m.device === null, "phone: Tableau keeps its phone layout", JSON.stringify(m)); }
+// Phones (500 px and narrower): the compact desktop layout is drawn at 560 px and scaled down to the panel.
+for (const [w, h] of [[320, 640], [360, 740], [390, 844], [430, 932], [500, 900]]) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: w, height: h, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  await page.setRequestInterception(true);
+  page.on("request", r => { const u = r.url();
+    if (u.startsWith(API)) return r.respond({ status: 200, contentType: "application/javascript", headers: { "Access-Control-Allow-Origin": "*" }, body: MOCK });
+    if (!u.startsWith("http://127.0.0.1")) return r.abort(); r.continue(); });
+  await page.goto(BASE, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => document.querySelector("tableau-viz"), { timeout: 15000 });
+  await new Promise(r => setTimeout(r, 700));
+  const m = await page.evaluate(() => { const v = document.querySelector("tableau-viz"), b = v.getBoundingClientRect(), hh = document.querySelector(".tabhost").getBoundingClientRect();
+    return { cls: v.classList.contains("phoneviz"), device: v.getAttribute("device"), vw: Math.round(b.width), vh: Math.round(b.height), hw: Math.round(hh.width), hh: Math.round(hh.height), over: document.documentElement.scrollWidth > innerWidth }; });
+  check(m.cls && m.device === "desktop", `${w}px phone: compact layout scaled`, JSON.stringify(m));
+  check(Math.abs(m.vw - m.hw) <= 2 && m.vh <= m.hh + 2, `${w}px phone: scaled dashboard fits its panel`, JSON.stringify(m));
+  check(m.hh < 460, `${w}px phone: Tableau panel is under 460 px tall (was about 1,830)`, `${m.hh} px`);
+  check(!m.over, `${w}px phone: no sideways scrolling`);
+  await page.close();
+}
+{ const m = await measure(501, 900); check(m.device === "desktop", "501 px: not the phone mode", JSON.stringify(m)); }
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
