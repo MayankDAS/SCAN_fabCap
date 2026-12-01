@@ -90,3 +90,7 @@ If nothing changed for any supplier, the run stops without committing or publish
 Secrets (Settings > Secrets and variables > Actions): `GOOGLE_SERVICE_ACCOUNT_JSON`, `MASTER_SHEET_ID`, `PUBLISHED_SHEET_ID`.
 
 Tableau must connect to the **published** sheet, never the master: anyone viewing a Tableau Public dashboard can download its data.
+
+### Phone layout of the Tableau panel
+
+On phones (viewport 500 px and narrower) Tableau Public's own phone layout stacks every tier tile into a block about 1,800 px tall. For phones only, the page asks Tableau for the compact dashboard layout, draws it at 560 by 470 px and scales it down to the panel width (CSS variable `--ps`, set in `fitPhone()`), so the whole dashboard is about 280 px tall. Tier tiles, bars and map stay clickable and linked to the search panel. Wider screens are unchanged. The constants are `LINK.phoneW` and the `560/470` ratio in the CSS.

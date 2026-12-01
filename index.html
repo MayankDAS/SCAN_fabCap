@@ -540,7 +540,16 @@ footer{font-size:14.5px}
 .infobtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .tabhost{aspect-ratio:4/3}
 .tabhost tableau-viz{display:block;width:100%;height:100%}
-@media (max-width:500px){.tabhost{aspect-ratio:auto;height:1827px}}
+/* Phones only (500px and narrower). Tableau's own phone layout stacks every tier tile into a tall
+   block (about 1,800px), so on phones the compact dashboard layout is drawn at a fixed 560 by 470
+   and scaled down to the panel width. The scale is set from script (--ps). */
+@media (max-width:500px){
+  .tabhost{aspect-ratio:560/470;height:auto;overflow:hidden}
+  .tabhost tableau-viz.phoneviz{width:560px!important;height:470px!important;transform:scale(var(--ps,.6));transform-origin:0 0}
+  .wrap{padding-inline:10px}
+  .q-tab.panel{padding:10px 8px}
+  .q-tab .tabwrap{border-radius:10px}
+}
 header .themebtn{position:absolute;top:14px;right:16px;z-index:2}
 @media (min-width:761px){header{padding-right:150px}}
 @media (max-width:760px){header{padding-top:58px}}
@@ -1493,6 +1502,8 @@ const LINK = {
   tierFields: ["Tier Classification", "tier_label", "Tier Label", "Tier"],
   // Panels narrower than this keep Tableau's phone layout; wider ones get the desktop layout.
   phoneBelow: 520,
+  phoneW: 560,            // phones: draw the dashboard this wide and scale it to the panel
+  phoneH: 470,
   sheets: [],             // worksheet to highlight in, first match wins; empty picks a map sheet
   loadTimeoutMs: 60000,   // no interactive viz by then means fall back to the standard embed
 };
@@ -1544,7 +1555,7 @@ let echoTier = { value: null, until: 0 };     // our own tier highlight
 let pendingTier = null;                 // a tier chosen before the dashboard was ready
 
 /* ---------- size, mirroring the standard Tableau embed snippet ---------- */
-function heightFor() { const w = host.offsetWidth || 1000; return w > 500 ? Math.round(w * 0.75) : 1827; }
+function heightFor() { const w = host.offsetWidth || 1000; return w > 500 ? Math.round(w * 0.75) : Math.round(w * 470 / 560); }
 
 /* ---------- fallback: the standard embed, exactly as before ---------- */
 function staticImage(path) {
@@ -1581,6 +1592,13 @@ async function start() {
   try { mount(); }
   catch (e) { if (viz) viz.remove(); legacyEmbed("the Embedding API could not create the dashboard (" + e.message + ")"); }
 }
+function fitPhone() {
+  if (!viz) return;
+  const phone = window.matchMedia("(max-width:500px)").matches;
+  viz.classList.toggle("phoneviz", phone);
+  if (phone) viz.style.setProperty("--ps", String(Math.max(0.3, (host.clientWidth || 335) / LINK.phoneW)));
+  else viz.style.removeProperty("--ps");
+}
 function mount() {
   const { TableauViz, TableauEventType } = api;
   if (typeof TableauViz !== "function" || !TableauEventType) throw new Error("unexpected library contents");
@@ -1593,7 +1611,11 @@ function mount() {
   // Tableau Public picks a phone layout when the frame looks small. Ask for the
   // desktop layout whenever the panel is wide enough to show it; real phones
   // (panel under LINK.phoneBelow px) still get the phone layout.
-  if ((host.offsetWidth || 1000) >= LINK.phoneBelow) { viz.setAttribute("device", "desktop"); try { viz.device = "desktop"; } catch (e) {} }
+  // On phones the desktop layout is drawn at LINK.phoneW by LINK.phoneH and scaled to fit (see the CSS).
+  viz.setAttribute("device", "desktop"); try { viz.device = "desktop"; } catch (e) {}
+  fitPhone();
+  if (typeof ResizeObserver === "function") new ResizeObserver(fitPhone).observe(host);
+  window.addEventListener("resize", fitPhone);
   const timer = setTimeout(() => { if (!ready && !failed) { viz.remove(); legacyEmbed("the dashboard did not become interactive within " + LINK.loadTimeoutMs / 1000 + " seconds"); } }, LINK.loadTimeoutMs);
   viz.addEventListener(TableauEventType.VizLoadError, ev => {
     clearTimeout(timer); viz.remove();
