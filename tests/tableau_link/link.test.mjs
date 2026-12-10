@@ -60,7 +60,7 @@ const viz = (page, fn, ...args) => page.evaluate(fn, ...args);
   check(s.targets[0].matched === distinct, `matches every distinct supplier name (${distinct}; two rows share the name Peerless)`, `matched ${s.targets[0].matched}`);
   check((await status(page)).startsWith("Linked to the search box"), "shows the linked status line");
   const load = (await mlog(page)).find(x => x.op === "load");
-  check(load && load.src === "https://public.tableau.com/shared/58GF35NYY" && load.toolbar === "bottom", "embeds the configured view with the toolbar at the bottom", JSON.stringify(load));
+  check(load && load.src === "https://public.tableau.com/shared/58GF35NYY?:device=desktop" && load.toolbar === "bottom", "embeds the configured view with the toolbar at the bottom", JSON.stringify(load));
 
   /* 2. page to viz */
   await searchPick(page, "Applied Mat");

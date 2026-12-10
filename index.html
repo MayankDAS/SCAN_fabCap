@@ -1500,7 +1500,7 @@ const LINK = {
                  "Industry Groups", "Industry", "Sector"],
   // Field that names a supplier tier, for clicks on the tier tiles (KPI sheets).
   tierFields: ["Tier Classification", "tier_label", "Tier Label", "Tier"],
-  // Panels narrower than this keep Tableau's phone layout; wider ones get the desktop layout.
+  // Tableau always gets the desktop layout. Panels narrower than this are only scaled to fit.
   phoneBelow: 520,
   phoneW: 560,            // phones: draw the dashboard this wide and scale it to the panel
   phoneH: 470,
@@ -1575,7 +1575,7 @@ function legacyEmbed(reason) {
     ["path", path], ["toolbar", "yes"], ["static_image", staticImage(path)], ["animate_transition", "yes"],
     ["display_static_image", "yes"], ["display_spinner", "yes"], ["display_overlay", "yes"],
     ["display_count", "no"], ["language", "en-US"], ["filter", "publish=yes"],
-    ...((host.offsetWidth || 1000) >= LINK.phoneBelow ? [["device", "desktop"]] : [])];
+    ["device", "desktop"]];   // always the desktop layout, in every browser and at every width
   for (const [n, v] of params) { const p = document.createElement("param"); p.name = n; p.value = v; obj.appendChild(p); }
   host.appendChild(obj);
   obj.style.width = "100%"; obj.style.height = (host.clientHeight || heightFor()) + "px";
@@ -1604,7 +1604,9 @@ function mount() {
   if (typeof TableauViz !== "function" || !TableauEventType) throw new Error("unexpected library contents");
   viz = new TableauViz();
   viz.id = "scanviz";
-  viz.src = LINK.vizUrl;
+  // :device=desktop also rides on the URL itself, so the desktop layout holds even where a
+  // browser (seen in Microsoft Edge) or the /shared/ redirect drops the attribute.
+  viz.src = LINK.vizUrl + (LINK.vizUrl.includes("?") ? "&" : "?") + ":device=desktop";
   viz.toolbar = "bottom";
   viz.width = "100%";
   viz.height = "100%";            // the panel sets the size, so the dashboard follows window resizes
