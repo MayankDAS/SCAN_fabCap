@@ -96,3 +96,21 @@ Tableau must connect to the **published** sheet, never the master: anyone viewin
 ### Phone layout of the Tableau panel
 
 On phones (viewport 500 px and narrower) Tableau Public's own phone layout stacks every tier tile into a block about 1,800 px tall. For phones only, the page asks Tableau for the compact dashboard layout, draws it at 560 by 470 px and scales it down to the panel width (CSS variable `--ps`, set in `fitPhone()`), so the whole dashboard is about 280 px tall. Tier tiles, bars and map stay clickable and linked to the search panel. Wider screens are unchanged. The constants are `LINK.phoneW` and the `560/470` ratio in the CSS.
+
+# Company scorecard, testimonials and fab distance
+
+Selecting a single company shows a **Scorecard** of up to 5 stars:
+
+* **Location, up to 4:** 4 inside the Buffalo, Rochester or Syracuse metro (within 25 miles of the city center); 2.5 elsewhere in Western New York (inside the NY SMART I-Corridor, or in NY west of 77.0 W); anywhere else `1 + 1.5 × (1 − miles ÷ 200)` to the nearer of Micron (Clay, NY) and GlobalFoundries Fab 8 (Malta, NY), never below 1.
+* **Capability statement on file:** 0.5.
+* **Capability keywords, up to 1:** `distinct primary and secondary capabilities ÷ 6`, full marks at 6 or more.
+* The parts can add to 5.5, so the total is capped at 5 and rounded to the nearest half star. Every company gets at least 1 star, every Western New York company at least 2.5 and every metro company at least 4. Fabs (tier 5) are the reference points and are not scored.
+* The formula is shown on the page under **How the score works**, and the score is printed in PDF exports. Constants (`METRO_MI`, `WNY_LON`, `KW_FULL`, `SCORE_RANGE`) sit beside `scoreOf` in `index.html`.
+
+Sector and tier lists show each company's stars beside its distance, and **Sort** has a **Star rating** option (highest first, ties nearest first).
+
+**Distance from** (beside Sort and on the company card) switches every distance and the distance sort between Micron and GlobalFoundries, or hides distances. The choice is remembered in the browser (`localStorage` key `scan-dist`). Clarity events: `distance_ref_micron`, `distance_ref_gf`, `distance_ref_off`.
+
+**Testimonials** come from `data/testimonials.json`, keyed by supplier `id` from `data/suppliers.json`. Each entry is `{quote, author, role, org, date, source_url}`; only `quote` is required. The file ships empty, so every company shows an empty state. Add testimonials only with the giver's permission: this repo is public.
+
+**Testimonial strip:** a full width "What companies say" row sits below the search and Tableau panels. It shuffles every testimonial in `data/testimonials.json` into cards with a large opening quote mark and scrolls them slowly to the left (pauses on hover, on focus or with its Pause button; no motion when the visitor prefers reduced motion). Each card's company name opens that company. With no testimonials on file it shows an invitation line instead. `?demo=testimonials` previews the motion with cards labelled Sample.

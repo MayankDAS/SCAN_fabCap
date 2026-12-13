@@ -528,7 +528,8 @@ footer{font-size:14.5px}
    scrolls on its own. Smaller screens stack the panels in the same order. */
 [hidden]{display:none!important}
 .fit{display:flex;flex-direction:column;gap:16px}
-.dash{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"search" "tab" "fab" "caps"}
+.dash{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"search" "tab" "testi" "fab" "caps"}
+.q-testi{grid-area:testi}
 .q-search{grid-area:search}.q-tab{grid-area:tab}.q-fab{grid-area:fab}.q-caps{grid-area:caps}
 .q-search .phead label{font:700 18px var(--display);color:var(--ink);display:flex;align-items:center;gap:10px}
 .q-search .phead label::before{content:"";width:10px;height:10px;border-radius:3px;background:linear-gradient(135deg,var(--accent),var(--accent2));flex:none}
@@ -569,9 +570,10 @@ header .themebtn{position:absolute;top:14px;right:16px;z-index:2}
      always has room for its desktop layout (it switches to the phone layout
      when the frame is narrow). */
   .dash{flex:none;gap:12px;grid-template-columns:repeat(12,minmax(0,1fr));
-        grid-template-rows:max(620px,76vh) max(440px,50vh);
-        grid-template-rows:max(620px,76dvh) max(440px,50dvh);
+        grid-template-rows:max(620px,76vh) auto max(440px,50vh);
+        grid-template-rows:max(620px,76dvh) auto max(440px,50dvh);
         grid-template-areas:"search search search search tab tab tab tab tab tab tab tab"
+                            "testi testi testi testi testi testi testi testi testi testi testi testi"
                             "fab fab fab fab fab fab caps caps caps caps caps caps"}
   .dash>.panel{min-height:0;overflow:hidden;padding:12px 14px;gap:10px;border-radius:16px}
   .dash .phead{flex:none;flex-wrap:nowrap}
@@ -647,6 +649,46 @@ header .themebtn{position:absolute;top:14px;right:16px;z-index:2}
 .sresults .sicon,.sicon.k1,.sicon.k2,.sicon.k3{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
 .stmt{display:inline-flex;align-items:center;gap:4px;font:700 12.5px/1.4 var(--body);color:var(--accent);border:1px solid currentColor;border-radius:6px;padding:0 6px;text-decoration:none;white-space:nowrap}
 .stmt svg{width:13px;height:13px}
+.scorecard,.testi{border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:12px 14px;margin:12px 0}
+.schead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stars{display:inline-flex;gap:2px;color:#e8a300}
+.stars svg{width:20px;height:20px}
+.stars.sm{gap:1px}.stars.sm svg{width:13px;height:13px}
+.srow .rd{margin-left:auto;display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.srow .rd .dist{margin-left:0}
+.srow .rate{display:inline-flex;align-items:center;gap:4px;font:700 12.5px/1 var(--body);color:var(--ink2)}
+.scnum{font:700 18px/1 var(--body);color:var(--ink)}.scnum span{font-weight:500;font-size:13px;color:var(--muted)}
+.scrows{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.scrows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;font-size:14px}
+.scrows li span{font-weight:700;color:var(--ink2)}.scrows li b{font-variant-numeric:tabular-nums}
+.scrows li em{grid-column:1/-1;font-style:normal;color:var(--muted);font-size:13px}
+.scdist{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:14px;color:var(--ink2)}
+.schow{margin-top:8px;font-size:13px;color:var(--ink2)}.schow summary{cursor:pointer;color:var(--accent);font-weight:700}.schow p{margin:6px 0 0}
+.testi ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.testi blockquote{margin:0;font-size:15px;color:var(--ink)}
+.tby{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.tempty{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.tcount{font:700 12px/1.4 var(--body);border:1px solid var(--line);border-radius:999px;padding:0 7px}
+.cotools{margin:4px 0 10px}
+.q-testi{overflow:hidden}
+.q-testi .tsub{font-size:13px;color:var(--muted)}
+.tmarq{position:relative;overflow:hidden}
+.tmarq.live{-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.ttrack{display:flex;gap:14px;width:max-content;padding:4px 0;animation:tscroll var(--tdur,80s) linear infinite}
+.tmarq:hover .ttrack,.tmarq:focus-within .ttrack,.tmarq.paused .ttrack{animation-play-state:paused}
+@keyframes tscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tcard{position:relative;flex:none;width:320px;min-height:150px;border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:34px 16px 12px;display:flex;flex-direction:column;gap:8px;margin:0}
+.tcard::before{content:"\201C";position:absolute;top:-6px;left:12px;font:700 64px/1 Georgia,"Times New Roman",serif;color:var(--accent);opacity:.85}
+.tcard blockquote{margin:0;font-size:15px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.tcard figcaption{margin-top:auto;font-size:13px;color:var(--muted)}
+.tcard .tco{font:700 13.5px var(--body);color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.tcard .tco:hover{text-decoration:underline}
+.tcard.sample{border-style:dashed}
+.tcard .tsample{position:absolute;top:10px;right:12px;font:700 10px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px}
+.tinvite{margin:4px 0;font-size:15px;color:var(--ink2)}
+.tctl{font:600 12.5px var(--body);border:1px solid var(--line);background:var(--panel);color:var(--ink2);border-radius:8px;padding:3px 10px;cursor:pointer;margin-left:auto}
+@media (prefers-reduced-motion:reduce){.ttrack{animation:none}.tmarq{overflow-x:auto;-webkit-mask-image:none;mask-image:none}}
+.distpick select{font:14px var(--body);padding:6px 8px}
 .stmt:hover{background:var(--accent-soft)}
 .stmt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .stmtfilter{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
@@ -706,6 +748,11 @@ header .themebtn{position:absolute;top:14px;right:16px;z-index:2}
     <p class="tablink" id="tablink" role="status" aria-live="polite" hidden></p>
     <details class="tabdebug" id="tabdebug" hidden><summary>Link diagnostics</summary><div></div></details>
     <p class="sr">Interactive Tableau Public dashboard giving an overview of the Tech Hub supplier ecosystem. It loads from Tableau Public; if it does not load, use the search box and the capability groups on this page.</p>
+    </section>
+
+    <section class="panel q-testi" id="testistrip" aria-labelledby="h-testi">
+      <div class="phead"><h2 id="h-testi">What companies say</h2><span class="tsub" id="tsub"></span></div>
+      <div class="tmarq" id="tmarq"></div>
     </section>
 
     <section class="panel q-fab" aria-labelledby="h-fab">
@@ -834,8 +881,11 @@ const REFS = [
  {g:"Micron",n:"Micron Boise fab, Boise ID",s:"Micron Boise",la:43.529,lo:-116.145,st:"Under construction"},
  {g:"Micron",n:"Micron Manassas, Manassas VA",s:"Micron Manassas",la:38.745,lo:-77.520,st:"Operating"},
  {g:"Qualcomm (fabless)",n:"Qualcomm HQ, San Diego CA",s:"Qualcomm San Diego",la:32.896,lo:-117.197,st:"Fabless: no fabs; chips built by foundry partners"},
- {g:"University",n:"University at Buffalo, Amherst NY",s:"UB Amherst",la:43.000,lo:-78.789,st:"Research and talent hub"}
+ {g:"University",n:"University at Buffalo, Amherst NY",s:"UB Amherst",la:43.000,lo:-78.789,st:"Research and talent hub"},
+ {g:"GlobalFoundries",n:"GlobalFoundries Fab 8, Malta NY",s:"GlobalFoundries Malta",la:42.971,lo:-73.760,st:"Operating"}
 ];
+/* The two New York fabs used for the company scorecard and the distance picker */
+const REF_MICRON=REFS.findIndex(r=>r.s==="Micron Clay"), REF_GF=REFS.findIndex(r=>r.s==="GlobalFoundries Malta");
 /* NY SMART I-Corridor Tech Hub (EDA designated): Buffalo, Rochester and Syracuse metros plus Batavia, Auburn and Ithaca */
 const CORRIDOR={n:"NY SMART I-Corridor Tech Hub",
  ring:[[-79.15,43.12],[-78.6,43.42],[-77.6,43.40],[-76.6,43.42],[-75.85,43.30],[-75.80,42.95],[-76.25,42.30],[-76.75,42.35],[-77.3,42.70],[-78.2,42.72],[-78.95,42.62]],
@@ -845,6 +895,8 @@ const sited=d=>d.la!=null&&d.lo!=null;
 const inCorridor=d=>sited(d)&&pip(CORRIDOR.ring,[d.lo,d.la]);
 let TIERN = {0:"Unclassified",1:"Tier 1",2:"Tier 2",3:"Tier 3",4:"Support Organization",5:"Fab"};
 const state = {q:"", ref:8, corr:true, roads:true, tiers:new Set([0,1,2,3,4]), sec:null, tier:null, tsel:null, cap:null, zone:null};
+(function(){let v=null; try{v=localStorage.getItem("scan-dist");}catch(e){}
+  if(v==="off") state.showDist=false; else { state.showDist=true; if(v==="gf") state.ref=REF_GF; } })();
 const $ = s=>document.querySelector(s);
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -923,31 +975,132 @@ const isNY=d=>d.st==="NY"||/, NY\b/.test(d.a);
 const zoneSuppliers=z=>{const keys=new Set(CAPS.filter(c=>c.z.includes(z)).map(c=>c.k));return CO.filter(d=>d.c.some(k=>keys.has(k)));};
 const REFD=d=>sited(d)?miles(REFS[state.ref],d):Infinity;
 const distTxt=d=>sited(d)?`${Math.round(REFD(d)).toLocaleString()} mi`:"No location";
+const distSpan=(d,ref)=>state.showDist?`<span class="dist">${distTxt(d)}${sited(d)?`<span class="sr"> from ${esc(ref.s)}</span>`:""}</span>`:"";
+/* Distance picker: Micron Clay, GlobalFoundries Malta, or hide distances */
+const distPick=()=>{const v=!state.showDist?"off":state.ref===REF_GF?"gf":state.ref===REF_MICRON?"micron":"other";
+  return `<label class="distpick">Distance from <select class="refsel" aria-label="Show distance from">${v==="other"?`<option value="other" selected>${esc(REFS[state.ref].s)}</option>`:""}<option value="micron"${v==="micron"?" selected":""}>Micron (Clay, NY)</option><option value="gf"${v==="gf"?" selected":""}>GlobalFoundries (Malta, NY)</option><option value="off"${v==="off"?" selected":""}>Hide distance</option></select></label>`;};
+function setDist(v){
+  if(v==="off") state.showDist=false; else { state.showDist=true; if(v==="gf") state.ref=REF_GF; else if(v==="micron") state.ref=REF_MICRON; }
+  try{ localStorage.setItem("scan-dist",v); }catch(e){}
+  try{ if(window.clarity) window.clarity("event","distance_ref_"+v); }catch(e){}
+  renderCapInfo(); renderZoneList(); renderAbout();
+  const sel=$("#capinfo .refsel"); if(sel) sel.focus();
+}
 function sortSup(arr){
   const byDist=(a,b)=>REFD(a)-REFD(b), byTier=(a,b)=>TORDER.indexOf(a.t)-TORDER.indexOf(b.t)||a.n.localeCompare(b.n);
-  const f={dist:byDist,ny:(a,b)=>(isNY(b)-isNY(a))||byDist(a,b),tier:byTier,name:(a,b)=>a.n.localeCompare(b.n)}[state.sort]||byDist;
+  const f={dist:byDist,ny:(a,b)=>(isNY(b)-isNY(a))||byDist(a,b),tier:byTier,name:(a,b)=>a.n.localeCompare(b.n),
+    stars:(a,b)=>(b.t===5?-1:scoreOf(b).total)-(a.t===5?-1:scoreOf(a).total)||byDist(a,b)}[state.sort]||byDist;
   return [...arr].filter(d=>!state.stmtOnly||d.statement).sort(f);}
-const SORTS=[["dist",()=>`Distance to ${REFS[state.ref].s}`],["ny",()=>"New York first"],["tier",()=>"Tier"],["name",()=>"Name"]];
+const SORTS=[["dist",()=>`Distance to ${REFS[state.ref].s}`],["ny",()=>"New York first"],["stars",()=>"Star rating"],["tier",()=>"Tier"],["name",()=>"Name"]];
 
 /* One supplier row, used by both the results panel and the List view */
 function supRow(d,ctx){
   const pid=`p${ctx}${d.id}`, key=`${ctx}:${d.id}`, open=state.openSup.has(key), ref=REFS[state.ref];
+  const rate=d.t===5?"":(()=>{const x=scoreOf(d).total;return `<span class="rate" title="Scorecard: ${x} of 5 stars">${stars(x,true)}<b>${x.toLocaleString()}</b></span>`;})();
   if(ctx==="s") return `<li class="srow"><button type="button" class="cobtn conav" data-id="${d.id}">${esc(d.n)}<span class="navarrow" aria-hidden="true">›</span><span class="sr"> (opens company details and highlights it on the dashboard map)</span></button>
-    <div class="l2">${tpill(d.t)}<span class="loc">${esc(loc(d))}</span>${inCorridor(d)?'<span class="ctag">Corridor</span>':""}${stmtBadge(d)}<span class="dist">${distTxt(d)}${sited(d)?`<span class="sr"> from ${esc(ref.s)}</span>`:""}</span></div></li>`;
+    <div class="l2">${tpill(d.t)}<span class="loc">${esc(loc(d))}</span>${inCorridor(d)?'<span class="ctag">Corridor</span>':""}${stmtBadge(d)}<span class="rd">${rate}${distSpan(d,ref)}</span></div></li>`;
   return `<li class="srow"><button type="button" class="cobtn" data-key="${key}" aria-expanded="${open}" aria-controls="${pid}"><span class="caret" aria-hidden="true">▶</span>${esc(d.n)}</button>
-    <div class="l2">${tpill(d.t)}<span class="loc">${esc(loc(d))}</span>${inCorridor(d)?'<span class="ctag">Corridor</span>':""}${stmtBadge(d)}<span class="dist">${distTxt(d)}${sited(d)?`<span class="sr"> from ${esc(ref.s)}</span>`:""}</span></div>
+    <div class="l2">${tpill(d.t)}<span class="loc">${esc(loc(d))}</span>${inCorridor(d)?'<span class="ctag">Corridor</span>':""}${stmtBadge(d)}${distSpan(d,ref)}</div>
     <div class="profile" id="${pid}"${open?"":" hidden"}>${profile(d)}</div></li>`;}
 function profile(d){const ref=REFS[state.ref], where=[d.city,d.county?d.county+" County":"",d.st].filter(Boolean).join(" · ");
   return `<dl>${d.w?`<dt>Website</dt><dd><a href="${esc(d.href)}" target="_blank" rel="noopener">${esc(d.w)}<span class="sr"> (opens in a new tab)</span></a></dd>`:""}
    ${d.statement?`<dt>Capability statement</dt><dd><a href="${esc(d.statement)}" target="_blank" rel="noopener">Open document<span class="sr"> (opens in a new tab)</span></a></dd>`:""}
    <dt>Address</dt><dd>${esc(d.a||"Not recorded")}${d.maps?` · <a href="${esc(d.maps)}" target="_blank" rel="noopener">map<span class="sr"> (opens in a new tab)</span></a>`:""}</dd>
    <dt>Contact</dt><dd>${d.contact?esc(d.contact):"Via website contact page"}</dd>
-   ${sited(d)?`<dt>Distance</dt><dd>${Math.round(miles(ref,d)).toLocaleString()} miles from ${esc(ref.s)}</dd>`:""}
+   ${sited(d)&&state.showDist?`<dt>Distance</dt><dd>${Math.round(miles(ref,d)).toLocaleString()} miles from ${esc(ref.s)}</dd>`:""}
    <dt>Corridor</dt><dd>${sited(d)?(inCorridor(d)?"Inside the NY SMART I-Corridor":"Outside the NY SMART I-Corridor"):"Location not recorded"}</dd>
    <dt>Sector</dt><dd>${esc(d.s)}</dd>${d.type?`<dt>Type</dt><dd>${esc(d.type)}</dd>`:""}${where?`<dt>Location</dt><dd>${esc(where)}</dd>`:""}
    ${d.prim.length?`<dt>Primary</dt><dd>${d.prim.map(esc).join("; ")}</dd>`:""}
    ${d.sec.length?`<dt>Also does</dt><dd>${d.sec.map(esc).join("; ")}</dd>`:""}
    <dt>Fab capability</dt><dd>${d.c.length?d.c.map(k=>esc(CAPN[k]||k)).join("; "):"Not mapped to a fab capability"}</dd></dl>`;}
+/* ---------- company scorecard ----------
+   Score out of 5 stars, shown when a single company is selected. Three parts:
+     Location, up to 4:
+       4    inside the Buffalo, Rochester or Syracuse metro (within 25 miles of the city center)
+       2.5  elsewhere in Western New York: inside the NY SMART I-Corridor, or in NY west of 77.0 W
+       1 to 2.5 anywhere else: 1 + 1.5 x (1 - miles / 200) to the nearer of Micron (Clay, NY)
+            and GlobalFoundries Fab 8 (Malta, NY), never below 1. No location recorded: 1.
+     Capability statement on file: 0.5
+     Capability keywords, up to 1: 1 x (distinct primary and secondary capabilities / 6), capped at 6
+   The parts can add to 5.5; the total is capped at 5 and rounded to the nearest half star, so every company gets at least 1 star,
+   every Western New York company at least 2.5 and every metro company at least 4.
+   Fabs themselves are the reference points, so they are not scored. */
+const SCORE_RANGE=200, METRO_MI=25, KW_FULL=6, WNY_LON=-77.0;
+const METROS=[{n:"Buffalo",la:42.886,lo:-78.878},{n:"Rochester",la:43.157,lo:-77.615},{n:"Syracuse",la:43.049,lo:-76.147}];
+const kwCount=d=>new Set([...d.prim,...d.sec].map(x=>String(x).trim().toLowerCase()).filter(Boolean)).size;
+function scoreOf(d){
+  const fabs=[REFS[REF_MICRON],REFS[REF_GF]].map(r=>({r,mi:sited(d)?miles(r,d):Infinity})).sort((a,b)=>a.mi-b.mi);
+  const near=fabs[0], metro=sited(d)?METROS.map(m=>({m,mi:miles(m,d)})).sort((a,b)=>a.mi-b.mi)[0]:null;
+  let loc, band;
+  if(metro&&metro.mi<=METRO_MI){ loc=4; band=`${metro.m.n} metro`; }
+  else if(sited(d)&&(inCorridor(d)||(isNY(d)&&d.lo<WNY_LON))){ loc=2.5; band="Western New York"; }
+  else { loc=1+(isFinite(near.mi)?1.5*Math.max(0,1-near.mi/SCORE_RANGE):0); band=sited(d)?"Outside Western New York":"Location not recorded"; }
+  const stmt=d.statement?0.5:0, kw=kwCount(d), kwp=Math.min(1,kw/KW_FULL);
+  return {loc,band,stmt,kw,kwp,near,fabs,total:Math.min(5,Math.max(1,Math.round((loc+stmt+kwp)*2)/2))};
+}
+const STAR_PATH="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.5L12 17.3l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z";
+function stars(x,small){
+  return `<span class="stars${small?" sm":""}" role="img" aria-label="${x} out of 5 stars">${[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,x-i));
+    return `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="sg${i}${Math.round(f*10)}"><stop offset="${f}" stop-color="currentColor"/><stop offset="${f}" stop-color="transparent"/></linearGradient></defs><path d="${STAR_PATH}" fill="url(#sg${i}${Math.round(f*10)})" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;}).join("")}</span>`;
+}
+const fabName=r=>r.s.replace(" Clay"," (Clay, NY)").replace(" Malta"," (Malta, NY)");
+const fmtPts=x=>(Math.round(x*10)/10).toLocaleString();
+function scorecard(d){
+  if(d.t===5) return `<section class="scorecard" aria-label="Scorecard"><div class="schead"><span class="eyebrow">Scorecard</span></div><p class="help" style="margin:4px 0 0">Fabs are the reference points for the score, so they are not scored.</p></section>`;
+  const S=scoreOf(d), mi=r=>`${Math.round(r.mi).toLocaleString()} mi`;
+  return `<section class="scorecard" aria-label="Scorecard">
+    <div class="schead"><span class="eyebrow">Scorecard</span>${stars(S.total)}<b class="scnum">${S.total.toLocaleString()} <span>of 5</span></b></div>
+    <ul class="scrows">
+      <li><span>Location</span><b>${fmtPts(S.loc)} of 4</b><em>${esc(S.band)}${isFinite(S.near.mi)?` · nearest fab: ${esc(fabName(S.near.r))}, ${mi(S.near)}`:""}</em></li>
+      <li><span>Capability statement</span><b>${fmtPts(S.stmt)} of 0.5</b><em>${S.stmt?"Statement on file":"No statement on file yet"}</em></li>
+      <li><span>Capability keywords</span><b>${fmtPts(S.kwp)} of 1</b><em>${S.kw} listed${S.kw>=KW_FULL?" (full marks)":`, full marks at ${KW_FULL}`}</em></li>
+    </ul>
+    ${state.showDist&&isFinite(S.near.mi)?`<p class="scdist">${S.fabs.slice().sort((a,b)=>a.r.s.localeCompare(b.r.s)).map(f=>`<span>${esc(fabName(f.r))}: <b>${mi(f)}</b></span>`).join("")}</p>`:""}
+    <details class="schow"><summary>How the score works</summary><p><b>Location, up to 4:</b> 4 inside the Buffalo, Rochester or Syracuse metro (within ${METRO_MI} miles of the city center); 2.5 elsewhere in Western New York (inside the NY SMART I-Corridor, or in New York west of 77° W); anywhere else 1 plus up to 1.5 for being close to the nearer of Micron (Clay, NY) and GlobalFoundries Fab 8 (Malta, NY): 1.5 × (1 − miles ÷ ${SCORE_RANGE}). <b>Capability statement on file:</b> 0.5. <b>Capability keywords, up to 1:</b> 1 × (number of distinct primary and secondary capabilities ÷ ${KW_FULL}), full marks at ${KW_FULL} or more. The parts can add to 5.5, so the total is capped at 5, then rounded to the nearest half star, so every company gets at least 1 star, every Western New York company at least 2.5 and every metro company at least 4. Straight line distances. The score reflects only these public facts, not quality or capacity.</p></details>
+  </section>`;
+}
+/* ---------- testimonials ----------
+   Read from data/testimonials.json when it exists: {"<supplier id>":[{"quote":"…","author":"…","role":"…","org":"…","date":"YYYY-MM-DD","source_url":"…"}]}.
+   Supplier ids are the "id" values in data/suppliers.json. Only add testimonials with the
+   giver's permission to publish them; this repo is public. */
+const TESTI_URL="data/testimonials.json";
+let TESTI={};
+function testimonials(d){
+  const list=(TESTI[d.sid]||[]).filter(t=>t&&t.quote);
+  const by=t=>[t.author,t.role,t.org].filter(Boolean).map(esc).join(", ");
+  return `<section class="testi" aria-label="Testimonials"><div class="schead"><span class="eyebrow">Testimonials</span>${list.length?`<span class="tcount">${list.length}</span>`:""}</div>
+    ${list.length?`<ul>${list.map(t=>`<li><blockquote>“${esc(t.quote)}”</blockquote>${by(t)||t.date?`<p class="tby">${by(t)}${t.date?` · ${esc(t.date)}`:""}${t.source_url?` · <a href="${esc(t.source_url)}" target="_blank" rel="noopener">source<span class="sr"> (opens in a new tab)</span></a>`:""}</p>`:""}</li>`).join("")}</ul>`
+      :`<p class="tempty">No testimonials yet for ${esc(d.n)}. Worked with this company? Share feedback with UB CSCA so it can be added here.</p>`}
+  </section>`;
+}
+/* Scrolling testimonial strip below the search and Tableau panels. Cards come
+   from data/testimonials.json, shuffled, across all companies. Nothing is made
+   up: with no testimonials on file the strip shows an invitation instead.
+   ?demo=testimonials shows clearly labelled sample cards to preview the motion. */
+function renderTestiStrip(){
+  const box=$("#tmarq"), sub=$("#tsub"); if(!box) return;
+  const byId=Object.fromEntries(CO.map(d=>[d.sid,d]));
+  let cards=Object.entries(TESTI).filter(([k,v])=>byId[k]&&Array.isArray(v)).flatMap(([k,v])=>v.filter(t=>t&&t.quote).map(t=>({t,d:byId[k]})));
+  let sample=false;
+  if(!cards.length&&new URLSearchParams(location.search).get("demo")==="testimonials"){
+    sample=true; cards=[1,2,3,4,5,6].map(i=>({t:{quote:"Sample card for previewing the layout. A real testimonial from a Tech Hub company would appear here.",author:"Sample author",role:"Role"},d:null,i}));
+  }
+  if(!cards.length){ sub.textContent=""; box.classList.remove("live");
+    box.innerHTML=`<p class="tinvite">No testimonials yet. Tech Hub companies and their customers can share feedback with UB CSCA, and it will appear here with their permission.</p>`; return; }
+  for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
+  cards=cards.slice(0,24);
+  const by=t=>[t.author,t.role].filter(Boolean).map(esc).join(", ");
+  const card=(c,dup)=>`<figure class="tcard${sample?" sample":""}"${dup?' aria-hidden="true"':""}>${sample?'<span class="tsample">Sample</span>':""}<blockquote>${esc(c.t.quote)}</blockquote><figcaption>${by(c.t)}${c.d?`${by(c.t)?"<br>":""}<button type="button" class="tco" data-id="${c.d.id}"${dup?' tabindex="-1"':""}>${esc(c.d.n)}</button>`:""}</figcaption></figure>`;
+  /* repeat the set until it is wider than the screen, then double it so the loop is seamless */
+  let set=cards; while(set.length*334<Math.max(innerWidth,1400)) set=set.concat(cards);
+  box.innerHTML=`<div class="ttrack" style="--tdur:${Math.round(set.length*9)}s">${set.map(c=>card(c,false)).join("")}${set.map(c=>card(c,true)).join("")}</div>`;
+  sub.innerHTML=`${sample?"Sample cards for preview only. ":""}${cards.length} ${cards.length===1?"testimonial":"testimonials"}<span class="sr">. Hover or focus to pause.</span>`;
+  box.classList.add("live");
+  if(!$("#tpause")){ const b=document.createElement("button"); b.type="button"; b.id="tpause"; b.className="tctl"; b.textContent="Pause"; b.setAttribute("aria-pressed","false");
+    b.onclick=()=>{const on=!box.classList.contains("paused"); box.classList.toggle("paused",on); b.textContent=on?"Play":"Pause"; b.setAttribute("aria-pressed",on);};
+    sub.parentNode.appendChild(b); }
+  box.querySelectorAll(".tco").forEach(b=>b.onclick=()=>{openCompany(+b.dataset.id,{source:"testimonial"}); focusDetails();});
+}
 function bindRows(root){
   root.querySelectorAll(".conav").forEach(b=>b.onclick=()=>{
     try{ if(window.clarity) window.clarity("event","sector_list_company_open"); }catch(e){}
@@ -1027,7 +1180,7 @@ const tierCounts=arr=>tiersIn(arr).map(t=>`${arr.filter(d=>d.t===t).length} ${TI
 function supplierBlock(arr,ctx="r"){
   const ny=arr.filter(isNY).length;
   const st=arr.filter(d=>d.statement).length;
-  return `<div class="suptools"><span>${ny} of ${arr.length} in New York · ${st} with a statement</span><label class="stmtfilter"><input type="checkbox" id="stmtonly"${state.stmtOnly?" checked":""}${st?"":" disabled"}> Only suppliers with a capability statement</label><label>Sort <select id="supsort">${SORTS.map(([v,l])=>`<option value="${v}"${state.sort===v?" selected":""}>${esc(l())}</option>`).join("")}</select></label></div>
+  return `<div class="suptools"><span>${ny} of ${arr.length} in New York · ${st} with a statement</span><label class="stmtfilter"><input type="checkbox" id="stmtonly"${state.stmtOnly?" checked":""}${st?"":" disabled"}> Only suppliers with a capability statement</label>${distPick()}<label>Sort <select id="supsort">${SORTS.map(([v,l])=>`<option value="${v}"${state.sort===v?" selected":""}>${esc(l())}</option>`).join("")}</select></label></div>
     <ul class="suplist" aria-label="Suppliers. Select a name to open its full profile.">${sortSup(arr).map(d=>supRow(d,ctx)).join("")}</ul>`;}
 function renderCapInfo(){
   const el=$("#capinfo");
@@ -1035,11 +1188,14 @@ function renderCapInfo(){
     const d=CO[state.coSel], zs=activeZones().sort((a,b)=>ZNUM[a]-ZNUM[b]);
     const bk=state.back?`<button type="button" class="backbtn" id="backbtn"><span aria-hidden="true">←</span> Back to ${esc(state.back.tier!=null&&state.back.sector?`${TIERN[state.back.tier]||"Unclassified"} in ${state.back.sector}`:state.back.tier!=null?(TIERN[state.back.tier]||"Unclassified"):state.back.sector)} suppliers</button>`:"";
     el.innerHTML=bk+`<div class="ihead"><div class="eyebrow">Company</div><h3 tabindex="-1">${esc(d.n)}</h3>
-      <div class="l2" style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px">${tpill(d.t)}<span class="loc">${esc(loc(d))}</span>${inCorridor(d)?'<span class="ctag">Corridor</span>':""}${sited(d)?`<span>${distTxt(d)} from ${esc(REFS[state.ref].s)}</span>`:""}</div>
+      <div class="l2" style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px">${tpill(d.t)}<span class="loc">${esc(loc(d))}</span>${inCorridor(d)?'<span class="ctag">Corridor</span>':""}${sited(d)&&state.showDist?`<span>${distTxt(d)} from ${esc(REFS[state.ref].s)}</span>`:""}</div>
       <p class="help">${esc(d.s)}${d.prim.length?" · "+d.prim.map(esc).join("; "):""}</p></div>
+      ${scorecard(d)}
+      <div class="suptools cotools">${distPick()}</div>
       <div class="where"><span>Fab capabilities:</span>${d.c.length?d.c.map(k=>`<button type="button" class="chip2" data-k="${k}">${esc(CAPN[k])}</button>`).join(""):`<span class="nodata">Not mapped to a fab capability, so no zone lights up.</span>`}</div>
       ${zs.length?"":"<!--"}<div class="where"><span>In the fab at:</span>${zs.map(z=>`<button type="button" class="chip2" data-z="${z}">${ZNUM[z]} · ${esc(ZONES[z].n)}</button>`).join("")}</div>${zs.length?"":"-->"}
-      <div class="profile" style="margin:0">${profile(d)}</div>`;
+      <div class="profile" style="margin:0">${profile(d)}</div>
+      ${testimonials(d)}`;
   } else if(state.tsel!=null&&state.sector){
     const arr=CO.filter(d=>d.s===state.sector&&d.t===state.tsel), all=CO.filter(d=>d.s===state.sector).length, tn=TIERN[state.tsel]||"Unclassified";
     el.innerHTML=`<div class="ihead"><div class="eyebrow">Industry sector and tier</div><h3 tabindex="-1">${esc(state.sector)}</h3><p class="help">${tpill(state.tsel)} only: ${arr.length} of the ${all} suppliers in this sector.</p>
@@ -1070,6 +1226,7 @@ function renderCapInfo(){
   el.querySelectorAll(".chip2[data-z]").forEach(b=>b.onclick=()=>select(null,b.dataset.z));
   el.querySelectorAll(".chip2[data-k]").forEach(b=>b.onclick=()=>select(b.dataset.k,null));
   bindRows(el);
+  el.querySelectorAll(".refsel").forEach(s=>s.onchange=e=>setDist(e.target.value));
   const ss=el.querySelector("#supsort"); if(ss) ss.onchange=e=>{state.sort=e.target.value;renderCapInfo();renderZoneList();el.querySelector("#supsort").focus();};
   const dt=el.querySelector("#droptier"); if(dt) dt.onclick=()=>{openSector(state.sector,{tier:null}); focusDetails();};
   const ds=el.querySelector("#dropsector"); if(ds) ds.onclick=()=>{openTier(state.tsel,{sector:null}); focusDetails();};
@@ -1084,12 +1241,14 @@ function renderAbout(){
    ["CNC","Computer numerical control: automated precision machining."],["RF","Radio frequency power used to make plasma."],["RO","Reverse osmosis: membrane water purification."],
    ["UPW","Ultrapure water used to rinse wafers."],
    ["Corridor","Inside the NY SMART I-Corridor tech hub: Buffalo, Rochester and Syracuse metros plus Batavia, Auburn and Ithaca."],
-   ["Micron Clay","Micron's megafab under construction in Clay, New York, used as the distance reference."]];
+   ["Micron Clay","Micron's megafab under construction in Clay, New York, one of the two distance references."],
+   ["GlobalFoundries Malta","GlobalFoundries Fab 8 in Malta, New York, the other distance reference."],
+   ["Scorecard","Up to 5 stars: up to 4 for location (Buffalo, Rochester or Syracuse metro 4, rest of Western New York 2.5, elsewhere 1 to 2.5 by closeness to Micron Clay or GlobalFoundries Malta), 0.5 for a capability statement and up to 1 for the number of capability keywords."]];
   const ranked=[...CAPS].sort((a,b)=>capCount(b.k)-capCount(a.k)), low=ranked[ranked.length-1];
   $("#aboutbody").innerHTML=`<div class="acol"><h4>Reading the view</h4><ul>
      <li>The bar and number beside each capability show how many of the ${CO.length} suppliers offer it.</li>
      <li>Selecting a capability highlights its fab zones with a striped pattern and a numbered label. Selecting a zone lists every supplier whose capabilities serve it.</li>
-     <li>Suppliers are sorted nearest to ${esc(REFS[state.ref].s)} first. Change the order with Sort.</li>
+     <li>Suppliers are sorted nearest to ${esc(REFS[state.ref].s)} first. Change the order with Sort, and pick Micron or GlobalFoundries (or hide distances) with Distance from.</li>
      <li><b>Most supplied:</b> ${ranked.slice(0,3).map(c=>`${esc(c.n)} (${capCount(c.k)})`).join(", ")}. <b>Fewest:</b> ${esc(low.n)} (${capCount(low.k)}).</li></ul>
     <h4>Supplier tiers</h4><ul>${tiersIn(CO).map(t=>`<li>${tpill(t)} ${TIERDEF[t]}.</li>`).join("")}</ul>
     <h4>About the data</h4><p>${CO.length} suppliers from the Tech Hub listing, data version ${esc(META.data_version||"unknown")}. ${CO.filter(d=>d.c.length).length} are mapped to fab capabilities and appear in the cutaway; the rest still show in search and sector lists. ${CO.filter(d=>d.statement).length} of ${CO.length} suppliers have a capability statement; look for the <b>Statement</b> link on their row.</p></div>
@@ -1315,7 +1474,8 @@ function detailRows(d){
   if(d.statement) R.push(["Capability statement","Open document",d.statement]);
   R.push(["Address",d.a||"Not recorded",d.maps||null]);
   R.push(["Contact",d.contact||"Via website contact page"]);
-  if(sited(d)) R.push(["Distance",`${Math.round(miles(ref,d)).toLocaleString()} miles from ${ref.s}`]);
+  if(sited(d)&&state.showDist) R.push(["Distance",`${Math.round(miles(ref,d)).toLocaleString()} miles from ${ref.s}`]);
+  if(d.t!==5){ const S=scoreOf(d); R.push(["Scorecard",`${S.total} of 5 stars (location ${fmtPts(S.loc)} of 4, statement ${fmtPts(S.stmt)} of 0.5, keywords ${fmtPts(S.kwp)} of 1)`]); }
   R.push(["Corridor",sited(d)?(inCorridor(d)?"Inside the NY SMART I-Corridor":"Outside the NY SMART I-Corridor"):"Location not recorded"]);
   R.push(["Tier",TIERN[d.t]||"Unclassified"]);
   R.push(["Sector",d.s]); if(d.type) R.push(["Type",d.type]); if(where) R.push(["Location",where]);
@@ -1454,8 +1614,9 @@ async function init(){
     META=data.meta||{}; FACETS=data.facets||{};
     if(META.tier_names) TIERN=Object.assign({},TIERN,META.tier_names);
     CO=(data.suppliers||[]).map(adapt);
+    try{ const tr=await fetch(TESTI_URL,{cache:"no-cache"}); if(tr.ok){ const tj=await tr.json(); if(tj&&typeof tj==="object") TESTI=tj.testimonials||tj; } }catch(e){}
     if(!CO.length) throw new Error("the file contains no supplier records");
-    stampFooter(); renderAbout(); renderAll();
+    stampFooter(); renderAbout(); renderAll(); renderTestiStrip();
     document.dispatchEvent(new Event("scan:dataready"));
     try{ applyDeepLink(); }catch(e){ console.warn("SCAN deep link:",e); }
   }catch(err){
