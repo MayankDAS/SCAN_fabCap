@@ -1,8 +1,10 @@
 # SCAN_fabCap
 
-This is a public URL placeholder for Capability statement widget used in SCAN dashboard
+**[Live dashboard: SCAN Supply Chain Activation Network](https://mayankdas.github.io/SCAN_fabCap/)**
 
-Open this URL in any browser - https://mayankdas.github.io/SCAN_fabCap/
+https://mayankdas.github.io/SCAN_fabCap/
+
+This is the main published dashboard for the project. It hosts the capability statement widget used in the SCAN dashboard and opens in any browser.
 
 # Workflow Runs
 
