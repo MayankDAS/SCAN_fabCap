@@ -528,7 +528,8 @@ footer{font-size:14.5px}
    scrolls on its own. Smaller screens stack the panels in the same order. */
 [hidden]{display:none!important}
 .fit{display:flex;flex-direction:column;gap:16px}
-.dash{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"search" "tab" "fab" "caps"}
+.dash{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"search" "tab" "testi" "fab" "caps"}
+.q-testi{grid-area:testi}
 .q-search{grid-area:search}.q-tab{grid-area:tab}.q-fab{grid-area:fab}.q-caps{grid-area:caps}
 .q-search .phead label{font:700 18px var(--display);color:var(--ink);display:flex;align-items:center;gap:10px}
 .q-search .phead label::before{content:"";width:10px;height:10px;border-radius:3px;background:linear-gradient(135deg,var(--accent),var(--accent2));flex:none}
@@ -569,9 +570,10 @@ header .themebtn{position:absolute;top:14px;right:16px;z-index:2}
      always has room for its desktop layout (it switches to the phone layout
      when the frame is narrow). */
   .dash{flex:none;gap:12px;grid-template-columns:repeat(12,minmax(0,1fr));
-        grid-template-rows:max(620px,76vh) max(440px,50vh);
-        grid-template-rows:max(620px,76dvh) max(440px,50dvh);
+        grid-template-rows:max(620px,76vh) auto max(440px,50vh);
+        grid-template-rows:max(620px,76dvh) auto max(440px,50dvh);
         grid-template-areas:"search search search search tab tab tab tab tab tab tab tab"
+                            "testi testi testi testi testi testi testi testi testi testi testi testi"
                             "fab fab fab fab fab fab caps caps caps caps caps caps"}
   .dash>.panel{min-height:0;overflow:hidden;padding:12px 14px;gap:10px;border-radius:16px}
   .dash .phead{flex:none;flex-wrap:nowrap}
@@ -664,6 +666,24 @@ header .themebtn{position:absolute;top:14px;right:16px;z-index:2}
 .tempty{margin:6px 0 0;font-size:14px;color:var(--muted)}
 .tcount{font:700 12px/1.4 var(--body);border:1px solid var(--line);border-radius:999px;padding:0 7px}
 .cotools{margin:4px 0 10px}
+.q-testi{overflow:hidden}
+.q-testi .tsub{font-size:13px;color:var(--muted)}
+.tmarq{position:relative;overflow:hidden}
+.tmarq.live{-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.ttrack{display:flex;gap:14px;width:max-content;padding:4px 0;animation:tscroll var(--tdur,80s) linear infinite}
+.tmarq:hover .ttrack,.tmarq:focus-within .ttrack,.tmarq.paused .ttrack{animation-play-state:paused}
+@keyframes tscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tcard{position:relative;flex:none;width:320px;min-height:150px;border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:34px 16px 12px;display:flex;flex-direction:column;gap:8px;margin:0}
+.tcard::before{content:"\201C";position:absolute;top:-6px;left:12px;font:700 64px/1 Georgia,"Times New Roman",serif;color:var(--accent);opacity:.85}
+.tcard blockquote{margin:0;font-size:15px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.tcard figcaption{margin-top:auto;font-size:13px;color:var(--muted)}
+.tcard .tco{font:700 13.5px var(--body);color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.tcard .tco:hover{text-decoration:underline}
+.tcard.sample{border-style:dashed}
+.tcard .tsample{position:absolute;top:10px;right:12px;font:700 10px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px}
+.tinvite{margin:4px 0;font-size:15px;color:var(--ink2)}
+.tctl{font:600 12.5px var(--body);border:1px solid var(--line);background:var(--panel);color:var(--ink2);border-radius:8px;padding:3px 10px;cursor:pointer;margin-left:auto}
+@media (prefers-reduced-motion:reduce){.ttrack{animation:none}.tmarq{overflow-x:auto;-webkit-mask-image:none;mask-image:none}}
 .distpick select{font:14px var(--body);padding:6px 8px}
 .stmt:hover{background:var(--accent-soft)}
 .stmt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -724,6 +744,11 @@ header .themebtn{position:absolute;top:14px;right:16px;z-index:2}
     <p class="tablink" id="tablink" role="status" aria-live="polite" hidden></p>
     <details class="tabdebug" id="tabdebug" hidden><summary>Link diagnostics</summary><div></div></details>
     <p class="sr">Interactive Tableau Public dashboard giving an overview of the Tech Hub supplier ecosystem. It loads from Tableau Public; if it does not load, use the search box and the capability groups on this page.</p>
+    </section>
+
+    <section class="panel q-testi" id="testistrip" aria-labelledby="h-testi">
+      <div class="phead"><h2 id="h-testi">What companies say</h2><span class="tsub" id="tsub"></span></div>
+      <div class="tmarq" id="tmarq"></div>
     </section>
 
     <section class="panel q-fab" aria-labelledby="h-fab">
@@ -1041,6 +1066,34 @@ function testimonials(d){
     ${list.length?`<ul>${list.map(t=>`<li><blockquote>“${esc(t.quote)}”</blockquote>${by(t)||t.date?`<p class="tby">${by(t)}${t.date?` · ${esc(t.date)}`:""}${t.source_url?` · <a href="${esc(t.source_url)}" target="_blank" rel="noopener">source<span class="sr"> (opens in a new tab)</span></a>`:""}</p>`:""}</li>`).join("")}</ul>`
       :`<p class="tempty">No testimonials yet for ${esc(d.n)}. Worked with this company? Share feedback with UB CSCA so it can be added here.</p>`}
   </section>`;
+}
+/* Scrolling testimonial strip below the search and Tableau panels. Cards come
+   from data/testimonials.json, shuffled, across all companies. Nothing is made
+   up: with no testimonials on file the strip shows an invitation instead.
+   ?demo=testimonials shows clearly labelled sample cards to preview the motion. */
+function renderTestiStrip(){
+  const box=$("#tmarq"), sub=$("#tsub"); if(!box) return;
+  const byId=Object.fromEntries(CO.map(d=>[d.sid,d]));
+  let cards=Object.entries(TESTI).filter(([k,v])=>byId[k]&&Array.isArray(v)).flatMap(([k,v])=>v.filter(t=>t&&t.quote).map(t=>({t,d:byId[k]})));
+  let sample=false;
+  if(!cards.length&&new URLSearchParams(location.search).get("demo")==="testimonials"){
+    sample=true; cards=[1,2,3,4,5,6].map(i=>({t:{quote:"Sample card for previewing the layout. A real testimonial from a Tech Hub company would appear here.",author:"Sample author",role:"Role"},d:null,i}));
+  }
+  if(!cards.length){ sub.textContent=""; box.classList.remove("live");
+    box.innerHTML=`<p class="tinvite">No testimonials yet. Tech Hub companies and their customers can share feedback with UB CSCA, and it will appear here with their permission.</p>`; return; }
+  for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
+  cards=cards.slice(0,24);
+  const by=t=>[t.author,t.role].filter(Boolean).map(esc).join(", ");
+  const card=(c,dup)=>`<figure class="tcard${sample?" sample":""}"${dup?' aria-hidden="true"':""}>${sample?'<span class="tsample">Sample</span>':""}<blockquote>${esc(c.t.quote)}</blockquote><figcaption>${by(c.t)}${c.d?`${by(c.t)?"<br>":""}<button type="button" class="tco" data-id="${c.d.id}"${dup?' tabindex="-1"':""}>${esc(c.d.n)}</button>`:""}</figcaption></figure>`;
+  /* repeat the set until it is wider than the screen, then double it so the loop is seamless */
+  let set=cards; while(set.length*334<Math.max(innerWidth,1400)) set=set.concat(cards);
+  box.innerHTML=`<div class="ttrack" style="--tdur:${Math.round(set.length*9)}s">${set.map(c=>card(c,false)).join("")}${set.map(c=>card(c,true)).join("")}</div>`;
+  sub.innerHTML=`${sample?"Sample cards for preview only. ":""}${cards.length} ${cards.length===1?"testimonial":"testimonials"}<span class="sr">. Hover or focus to pause.</span>`;
+  box.classList.add("live");
+  if(!$("#tpause")){ const b=document.createElement("button"); b.type="button"; b.id="tpause"; b.className="tctl"; b.textContent="Pause"; b.setAttribute("aria-pressed","false");
+    b.onclick=()=>{const on=!box.classList.contains("paused"); box.classList.toggle("paused",on); b.textContent=on?"Play":"Pause"; b.setAttribute("aria-pressed",on);};
+    sub.parentNode.appendChild(b); }
+  box.querySelectorAll(".tco").forEach(b=>b.onclick=()=>{openCompany(+b.dataset.id,{source:"testimonial"}); focusDetails();});
 }
 function bindRows(root){
   root.querySelectorAll(".conav").forEach(b=>b.onclick=()=>{
@@ -1557,7 +1610,7 @@ async function init(){
     CO=(data.suppliers||[]).map(adapt);
     try{ const tr=await fetch(TESTI_URL,{cache:"no-cache"}); if(tr.ok){ const tj=await tr.json(); if(tj&&typeof tj==="object") TESTI=tj.testimonials||tj; } }catch(e){}
     if(!CO.length) throw new Error("the file contains no supplier records");
-    stampFooter(); renderAbout(); renderAll();
+    stampFooter(); renderAbout(); renderAll(); renderTestiStrip();
     document.dispatchEvent(new Event("scan:dataready"));
     try{ applyDeepLink(); }catch(e){ console.warn("SCAN deep link:",e); }
   }catch(err){

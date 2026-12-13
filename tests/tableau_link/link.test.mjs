@@ -331,8 +331,10 @@ for (const [cfg, label] of [[{ apiFail: true }, "API library fails to load"], [{
   check(await page.evaluate(() => [...document.querySelectorAll(".howto")].every(h => h.hidden)), "a click elsewhere closes it");
   await page.click(".q-fab .infobtn"); await sleep(150); await page.click("#howto-fab .helpclose"); await sleep(150);
   check(await page.evaluate(() => document.getElementById("howto-fab").hidden), "its close button closes it");
-  const searchH = await rect(".q-search .sfield"); await page.click(".q-search .infobtn"); await sleep(150);
-  check((await rect(".q-search .sfield")) === searchH, "search help no longer pushes the search box down");
+  /* page coordinates, not viewport: clicking a help button may scroll the page (the testimonial strip makes it taller) */
+  const docRect = sel => page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left + scrollX), Math.round(r.top + scrollY), Math.round(r.width), Math.round(r.height)].join(","); }, sel);
+  const searchH = await docRect(".q-search .sfield"); await page.click(".q-search .infobtn"); await sleep(150);
+  check((await docRect(".q-search .sfield")) === searchH, "search help no longer pushes the search box down");
   check(errors.length === 0, "no page errors with help cards", errors.join(" | "));
   await page.close(); }
 console.log(`\n${pass} passed, ${fail} failed`);
