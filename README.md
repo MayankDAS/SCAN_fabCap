@@ -101,8 +101,8 @@ Selecting a single company shows a **Scorecard** of up to 5 stars:
 
 * **Location, up to 4:** 4 inside the Buffalo, Rochester or Syracuse metro (within 25 miles of the city center); 2.5 elsewhere in Western New York (inside the NY SMART I-Corridor, or in NY west of 77.0 W); anywhere else `1 + 1.5 × (1 − miles ÷ 200)` to the nearer of Micron (Clay, NY) and GlobalFoundries Fab 8 (Malta, NY), never below 1.
 * **Capability statement on file:** 0.5.
-* **Capability keywords, up to 0.5:** `0.5 × (distinct primary and secondary capabilities ÷ 6)`, full marks at 6 or more.
-* The total is rounded to the nearest half star, so every company gets at least 1 star, every Western New York company at least 2.5 and every metro company at least 4. Fabs (tier 5) are the reference points and are not scored.
+* **Capability keywords, up to 1:** `distinct primary and secondary capabilities ÷ 6`, full marks at 6 or more.
+* The parts can add to 5.5, so the total is capped at 5 and rounded to the nearest half star. Every company gets at least 1 star, every Western New York company at least 2.5 and every metro company at least 4. Fabs (tier 5) are the reference points and are not scored.
 * The formula is shown on the page under **How the score works**, and the score is printed in PDF exports. Constants (`METRO_MI`, `WNY_LON`, `KW_FULL`, `SCORE_RANGE`) sit beside `scoreOf` in `index.html`.
 
 **Distance from** (beside Sort and on the company card) switches every distance and the distance sort between Micron and GlobalFoundries, or hides distances. The choice is remembered in the browser (`localStorage` key `scan-dist`). Clarity events: `distance_ref_micron`, `distance_ref_gf`, `distance_ref_off`.
