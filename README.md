@@ -27,6 +27,14 @@ that are withheld from publication (contact emails, revenue bands,
 certification status, match scores) and this repo is public. `.gitignore`
 blocks it.
 
+## Ask SCAN chat
+
+The "Ask SCAN" button (bottom right) opens a chat that answers analytics questions on the public supplier data with Claude. Counts, filters, distances to Micron and GlobalFoundries, and the scorecard are computed by exact functions in the page (`assets/chat/scan_core.js`), and answers label each claim Fact or Inference. Contact names, emails, street addresses and statement links never reach the model.
+
+* `window.SCAN_CHAT={endpoint:"..."}` in `index.html` points the chat at the Cloudflare Worker in `worker/`, which holds the API key. Setup steps: `worker/README.md`.
+* With an empty endpoint the chat shows "Backend not connected" and a tester can paste their own key, kept only in that browser tab.
+* Add `?chat` to the URL to open the chat on load.
+
 ## To update the data
 
 1. Edit the master workbook. It is the only file edited by hand.
