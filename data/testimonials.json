@@ -1,0 +1,4 @@
+{
+  "_format": "Keys under testimonials are supplier ids from data/suppliers.json. Each value is a list of {quote, author, role, org, date (YYYY-MM-DD), source_url}; only quote is required. Publish only with the giver's permission: this repo is public.",
+  "testimonials": {}
+}

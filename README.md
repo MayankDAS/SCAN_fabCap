@@ -94,3 +94,16 @@ Tableau must connect to the **published** sheet, never the master: anyone viewin
 ### Phone layout of the Tableau panel
 
 On phones (viewport 500 px and narrower) Tableau Public's own phone layout stacks every tier tile into a block about 1,800 px tall. For phones only, the page asks Tableau for the compact dashboard layout, draws it at 560 by 470 px and scales it down to the panel width (CSS variable `--ps`, set in `fitPhone()`), so the whole dashboard is about 280 px tall. Tier tiles, bars and map stay clickable and linked to the search panel. Wider screens are unchanged. The constants are `LINK.phoneW` and the `560/470` ratio in the CSS.
+
+# Company scorecard, testimonials and fab distance
+
+Selecting a single company shows a **Scorecard** of up to 5 stars:
+
+* **1 point** if the company has a capability statement URL on file.
+* **0 to 4 points** for proximity: `4 × (1 − miles ÷ 200)`, never below 0, using the nearer of Micron (Clay, NY) and GlobalFoundries Fab 8 (Malta, NY). Straight line distance from the supplier's latitude and longitude.
+* The total is rounded to the nearest half star. No location means 0 proximity points. Fabs (tier 5) are the reference points and are not scored.
+* The formula is shown on the page under **How the score works**, and the score is printed in PDF exports.
+
+**Distance from** (beside Sort and on the company card) switches every distance and the distance sort between Micron and GlobalFoundries, or hides distances. The choice is remembered in the browser (`localStorage` key `scan-dist`). Clarity events: `distance_ref_micron`, `distance_ref_gf`, `distance_ref_off`.
+
+**Testimonials** come from `data/testimonials.json`, keyed by supplier `id` from `data/suppliers.json`. Each entry is `{quote, author, role, org, date, source_url}`; only `quote` is required. The file ships empty, so every company shows an empty state. Add testimonials only with the giver's permission: this repo is public.
