@@ -105,6 +105,8 @@ Selecting a single company shows a **Scorecard** of up to 5 stars:
 * The parts can add to 5.5, so the total is capped at 5 and rounded to the nearest half star. Every company gets at least 1 star, every Western New York company at least 2.5 and every metro company at least 4. Fabs (tier 5) are the reference points and are not scored.
 * The formula is shown on the page under **How the score works**, and the score is printed in PDF exports. Constants (`METRO_MI`, `WNY_LON`, `KW_FULL`, `SCORE_RANGE`) sit beside `scoreOf` in `index.html`.
 
+Sector and tier lists show each company's stars beside its distance, and **Sort** has a **Star rating** option (highest first, ties nearest first).
+
 **Distance from** (beside Sort and on the company card) switches every distance and the distance sort between Micron and GlobalFoundries, or hides distances. The choice is remembered in the browser (`localStorage` key `scan-dist`). Clarity events: `distance_ref_micron`, `distance_ref_gf`, `distance_ref_off`.
 
 **Testimonials** come from `data/testimonials.json`, keyed by supplier `id` from `data/suppliers.json`. Each entry is `{quote, author, role, org, date, source_url}`; only `quote` is required. The file ships empty, so every company shows an empty state. Add testimonials only with the giver's permission: this repo is public.

@@ -653,6 +653,10 @@ header .themebtn{position:absolute;top:14px;right:16px;z-index:2}
 .schead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .stars{display:inline-flex;gap:2px;color:#e8a300}
 .stars svg{width:20px;height:20px}
+.stars.sm{gap:1px}.stars.sm svg{width:13px;height:13px}
+.srow .rd{margin-left:auto;display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.srow .rd .dist{margin-left:0}
+.srow .rate{display:inline-flex;align-items:center;gap:4px;font:700 12.5px/1 var(--body);color:var(--ink2)}
 .scnum{font:700 18px/1 var(--body);color:var(--ink)}.scnum span{font-weight:500;font-size:13px;color:var(--muted)}
 .scrows{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .scrows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;font-size:14px}
@@ -984,15 +988,17 @@ function setDist(v){
 }
 function sortSup(arr){
   const byDist=(a,b)=>REFD(a)-REFD(b), byTier=(a,b)=>TORDER.indexOf(a.t)-TORDER.indexOf(b.t)||a.n.localeCompare(b.n);
-  const f={dist:byDist,ny:(a,b)=>(isNY(b)-isNY(a))||byDist(a,b),tier:byTier,name:(a,b)=>a.n.localeCompare(b.n)}[state.sort]||byDist;
+  const f={dist:byDist,ny:(a,b)=>(isNY(b)-isNY(a))||byDist(a,b),tier:byTier,name:(a,b)=>a.n.localeCompare(b.n),
+    stars:(a,b)=>(b.t===5?-1:scoreOf(b).total)-(a.t===5?-1:scoreOf(a).total)||byDist(a,b)}[state.sort]||byDist;
   return [...arr].filter(d=>!state.stmtOnly||d.statement).sort(f);}
-const SORTS=[["dist",()=>`Distance to ${REFS[state.ref].s}`],["ny",()=>"New York first"],["tier",()=>"Tier"],["name",()=>"Name"]];
+const SORTS=[["dist",()=>`Distance to ${REFS[state.ref].s}`],["ny",()=>"New York first"],["stars",()=>"Star rating"],["tier",()=>"Tier"],["name",()=>"Name"]];
 
 /* One supplier row, used by both the results panel and the List view */
 function supRow(d,ctx){
   const pid=`p${ctx}${d.id}`, key=`${ctx}:${d.id}`, open=state.openSup.has(key), ref=REFS[state.ref];
+  const rate=d.t===5?"":(()=>{const x=scoreOf(d).total;return `<span class="rate" title="Scorecard: ${x} of 5 stars">${stars(x,true)}<b>${x.toLocaleString()}</b></span>`;})();
   if(ctx==="s") return `<li class="srow"><button type="button" class="cobtn conav" data-id="${d.id}">${esc(d.n)}<span class="navarrow" aria-hidden="true">›</span><span class="sr"> (opens company details and highlights it on the dashboard map)</span></button>
-    <div class="l2">${tpill(d.t)}<span class="loc">${esc(loc(d))}</span>${inCorridor(d)?'<span class="ctag">Corridor</span>':""}${stmtBadge(d)}${distSpan(d,ref)}</div></li>`;
+    <div class="l2">${tpill(d.t)}<span class="loc">${esc(loc(d))}</span>${inCorridor(d)?'<span class="ctag">Corridor</span>':""}${stmtBadge(d)}<span class="rd">${rate}${distSpan(d,ref)}</span></div></li>`;
   return `<li class="srow"><button type="button" class="cobtn" data-key="${key}" aria-expanded="${open}" aria-controls="${pid}"><span class="caret" aria-hidden="true">▶</span>${esc(d.n)}</button>
     <div class="l2">${tpill(d.t)}<span class="loc">${esc(loc(d))}</span>${inCorridor(d)?'<span class="ctag">Corridor</span>':""}${stmtBadge(d)}${distSpan(d,ref)}</div>
     <div class="profile" id="${pid}"${open?"":" hidden"}>${profile(d)}</div></li>`;}
@@ -1033,8 +1039,8 @@ function scoreOf(d){
   return {loc,band,stmt,kw,kwp,near,fabs,total:Math.min(5,Math.max(1,Math.round((loc+stmt+kwp)*2)/2))};
 }
 const STAR_PATH="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.5L12 17.3l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z";
-function stars(x){
-  return `<span class="stars" role="img" aria-label="${x} out of 5 stars">${[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,x-i));
+function stars(x,small){
+  return `<span class="stars${small?" sm":""}" role="img" aria-label="${x} out of 5 stars">${[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,x-i));
     return `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="sg${i}${Math.round(f*10)}"><stop offset="${f}" stop-color="currentColor"/><stop offset="${f}" stop-color="transparent"/></linearGradient></defs><path d="${STAR_PATH}" fill="url(#sg${i}${Math.round(f*10)})" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;}).join("")}</span>`;
 }
 const fabName=r=>r.s.replace(" Clay"," (Clay, NY)").replace(" Malta"," (Malta, NY)");
