@@ -983,18 +983,29 @@ function profile(d){const ref=REFS[state.ref], where=[d.city,d.county?d.county+"
    ${d.sec.length?`<dt>Also does</dt><dd>${d.sec.map(esc).join("; ")}</dd>`:""}
    <dt>Fab capability</dt><dd>${d.c.length?d.c.map(k=>esc(CAPN[k]||k)).join("; "):"Not mapped to a fab capability"}</dd></dl>`;}
 /* ---------- company scorecard ----------
-   Score out of 5 stars, shown when a single company is selected:
-     1 point   for a capability statement link on file
-     0 to 4    for proximity: 4 x (1 - miles / 200) to the nearer of Micron (Clay, NY)
-               and GlobalFoundries Fab 8 (Malta, NY), never below 0
-   The total is rounded to the nearest half star. No location means 0 proximity points.
+   Score out of 5 stars, shown when a single company is selected. Three parts:
+     Location, up to 4:
+       4    inside the Buffalo, Rochester or Syracuse metro (within 25 miles of the city center)
+       2.5  elsewhere in Western New York: inside the NY SMART I-Corridor, or in NY west of 77.0 W
+       1 to 2.5 anywhere else: 1 + 1.5 x (1 - miles / 200) to the nearer of Micron (Clay, NY)
+            and GlobalFoundries Fab 8 (Malta, NY), never below 1. No location recorded: 1.
+     Capability statement on file: 0.5
+     Capability keywords, up to 0.5: 0.5 x (distinct primary and secondary capabilities / 6), capped at 6
+   The total is rounded to the nearest half star, so every company gets at least 1 star,
+   every Western New York company at least 2.5 and every metro company at least 4.
    Fabs themselves are the reference points, so they are not scored. */
-const SCORE_RANGE=200;
+const SCORE_RANGE=200, METRO_MI=25, KW_FULL=6, WNY_LON=-77.0;
+const METROS=[{n:"Buffalo",la:42.886,lo:-78.878},{n:"Rochester",la:43.157,lo:-77.615},{n:"Syracuse",la:43.049,lo:-76.147}];
+const kwCount=d=>new Set([...d.prim,...d.sec].map(x=>String(x).trim().toLowerCase()).filter(Boolean)).size;
 function scoreOf(d){
   const fabs=[REFS[REF_MICRON],REFS[REF_GF]].map(r=>({r,mi:sited(d)?miles(r,d):Infinity})).sort((a,b)=>a.mi-b.mi);
-  const near=fabs[0], stmt=d.statement?1:0;
-  const prox=isFinite(near.mi)?4*Math.max(0,1-near.mi/SCORE_RANGE):0;
-  return {stmt,prox,near,fabs,total:Math.round((stmt+prox)*2)/2};
+  const near=fabs[0], metro=sited(d)?METROS.map(m=>({m,mi:miles(m,d)})).sort((a,b)=>a.mi-b.mi)[0]:null;
+  let loc, band;
+  if(metro&&metro.mi<=METRO_MI){ loc=4; band=`${metro.m.n} metro`; }
+  else if(sited(d)&&(inCorridor(d)||(isNY(d)&&d.lo<WNY_LON))){ loc=2.5; band="Western New York"; }
+  else { loc=1+(isFinite(near.mi)?1.5*Math.max(0,1-near.mi/SCORE_RANGE):0); band=sited(d)?"Outside Western New York":"Location not recorded"; }
+  const stmt=d.statement?0.5:0, kw=kwCount(d), kwp=0.5*Math.min(1,kw/KW_FULL);
+  return {loc,band,stmt,kw,kwp,near,fabs,total:Math.min(5,Math.max(1,Math.round((loc+stmt+kwp)*2)/2))};
 }
 const STAR_PATH="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.5L12 17.3l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z";
 function stars(x){
@@ -1009,11 +1020,12 @@ function scorecard(d){
   return `<section class="scorecard" aria-label="Scorecard">
     <div class="schead"><span class="eyebrow">Scorecard</span>${stars(S.total)}<b class="scnum">${S.total.toLocaleString()} <span>of 5</span></b></div>
     <ul class="scrows">
-      <li><span>Capability statement</span><b>${S.stmt} of 1</b><em>${S.stmt?"Statement on file":"No statement on file yet"}</em></li>
-      <li><span>Fab proximity</span><b>${fmtPts(S.prox)} of 4</b><em>${isFinite(S.near.mi)?`Nearest fab: ${esc(fabName(S.near.r))}, ${mi(S.near)}`:"Location not recorded"}</em></li>
+      <li><span>Location</span><b>${fmtPts(S.loc)} of 4</b><em>${esc(S.band)}${isFinite(S.near.mi)?` · nearest fab: ${esc(fabName(S.near.r))}, ${mi(S.near)}`:""}</em></li>
+      <li><span>Capability statement</span><b>${fmtPts(S.stmt)} of 0.5</b><em>${S.stmt?"Statement on file":"No statement on file yet"}</em></li>
+      <li><span>Capability keywords</span><b>${fmtPts(S.kwp)} of 0.5</b><em>${S.kw} listed${S.kw>=KW_FULL?" (full marks)":`, full marks at ${KW_FULL}`}</em></li>
     </ul>
     ${state.showDist&&isFinite(S.near.mi)?`<p class="scdist">${S.fabs.slice().sort((a,b)=>a.r.s.localeCompare(b.r.s)).map(f=>`<span>${esc(fabName(f.r))}: <b>${mi(f)}</b></span>`).join("")}</p>`:""}
-    <details class="schow"><summary>How the score works</summary><p>One point if the company has a capability statement on file. Up to four points for being close to a New York fab: 4 × (1 − miles ÷ ${SCORE_RANGE}), using the nearer of Micron (Clay, NY) and GlobalFoundries Fab 8 (Malta, NY), so a company at the fab earns 4 and one ${SCORE_RANGE} miles or more away earns 0. Straight line distance. The total is rounded to the nearest half star. The score reflects only these two public facts, not quality or capacity.</p></details>
+    <details class="schow"><summary>How the score works</summary><p><b>Location, up to 4:</b> 4 inside the Buffalo, Rochester or Syracuse metro (within ${METRO_MI} miles of the city center); 2.5 elsewhere in Western New York (inside the NY SMART I-Corridor, or in New York west of 77° W); anywhere else 1 plus up to 1.5 for being close to the nearer of Micron (Clay, NY) and GlobalFoundries Fab 8 (Malta, NY): 1.5 × (1 − miles ÷ ${SCORE_RANGE}). <b>Capability statement on file:</b> 0.5. <b>Capability keywords, up to 0.5:</b> 0.5 × (number of distinct primary and secondary capabilities ÷ ${KW_FULL}), full marks at ${KW_FULL} or more. The total is rounded to the nearest half star, so every company gets at least 1 star, every Western New York company at least 2.5 and every metro company at least 4. Straight line distances. The score reflects only these public facts, not quality or capacity.</p></details>
   </section>`;
 }
 /* ---------- testimonials ----------
@@ -1172,7 +1184,7 @@ function renderAbout(){
    ["Corridor","Inside the NY SMART I-Corridor tech hub: Buffalo, Rochester and Syracuse metros plus Batavia, Auburn and Ithaca."],
    ["Micron Clay","Micron's megafab under construction in Clay, New York, one of the two distance references."],
    ["GlobalFoundries Malta","GlobalFoundries Fab 8 in Malta, New York, the other distance reference."],
-   ["Scorecard","Up to 5 stars: 1 for a capability statement on file, up to 4 for closeness to the nearer of Micron Clay and GlobalFoundries Malta."]];
+   ["Scorecard","Up to 5 stars: up to 4 for location (Buffalo, Rochester or Syracuse metro 4, rest of Western New York 2.5, elsewhere 1 to 2.5 by closeness to Micron Clay or GlobalFoundries Malta), 0.5 for a capability statement and up to 0.5 for the number of capability keywords."]];
   const ranked=[...CAPS].sort((a,b)=>capCount(b.k)-capCount(a.k)), low=ranked[ranked.length-1];
   $("#aboutbody").innerHTML=`<div class="acol"><h4>Reading the view</h4><ul>
      <li>The bar and number beside each capability show how many of the ${CO.length} suppliers offer it.</li>
@@ -1404,7 +1416,7 @@ function detailRows(d){
   R.push(["Address",d.a||"Not recorded",d.maps||null]);
   R.push(["Contact",d.contact||"Via website contact page"]);
   if(sited(d)&&state.showDist) R.push(["Distance",`${Math.round(miles(ref,d)).toLocaleString()} miles from ${ref.s}`]);
-  if(d.t!==5){ const S=scoreOf(d); R.push(["Scorecard",`${S.total} of 5 stars (statement ${S.stmt} of 1, fab proximity ${fmtPts(S.prox)} of 4)`]); }
+  if(d.t!==5){ const S=scoreOf(d); R.push(["Scorecard",`${S.total} of 5 stars (location ${fmtPts(S.loc)} of 4, statement ${fmtPts(S.stmt)} of 0.5, keywords ${fmtPts(S.kwp)} of 0.5)`]); }
   R.push(["Corridor",sited(d)?(inCorridor(d)?"Inside the NY SMART I-Corridor":"Outside the NY SMART I-Corridor"):"Location not recorded"]);
   R.push(["Tier",TIERN[d.t]||"Unclassified"]);
   R.push(["Sector",d.s]); if(d.type) R.push(["Type",d.type]); if(where) R.push(["Location",where]);
