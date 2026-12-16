@@ -650,6 +650,27 @@ header .themebtn{position:absolute;top:14px;right:16px;z-index:2}
 .stmt{display:inline-flex;align-items:center;gap:4px;font:700 12.5px/1.4 var(--body);color:var(--accent);border:1px solid currentColor;border-radius:6px;padding:0 6px;text-decoration:none;white-space:nowrap}
 .stmt svg{width:13px;height:13px}
 .scorecard,.testi{border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:12px 14px;margin:12px 0}
+/* ----- Suggest an edit (company details) ----- */
+.ihead h3.coname{display:flex;align-items:flex-start;gap:8px}
+.editbtn{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;margin-top:1px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink2);cursor:pointer}
+.editbtn svg{width:15px;height:15px}
+.editbtn:hover{border-color:var(--accent);color:var(--accent)}
+.editbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+dialog.editdlg{width:min(520px,calc(100vw - 32px));border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:18px 20px;box-shadow:0 24px 60px -20px rgba(10,40,100,.55)}
+dialog.editdlg::backdrop{background:rgba(6,16,31,.45)}
+.editdlg h2{margin:0 0 4px;font:700 18px/1.3 var(--body)}
+.editdlg .help{margin:0 0 12px}
+.editdlg label{display:block;font:600 13px/1.4 var(--body);color:var(--ink2);margin:10px 0 4px}
+.editdlg textarea,.editdlg input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font:500 14px/1.45 var(--body);padding:8px 10px}
+.editdlg textarea{min-height:120px;resize:vertical}
+.editdlg textarea:focus,.editdlg input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.editdlg .cnt{font:500 12px/1.4 var(--body);color:var(--muted);text-align:right;margin-top:2px}
+.editdlg .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.editdlg .acts button{border:1px solid var(--line);border-radius:8px;padding:7px 14px;font:700 13.5px/1.2 var(--body);cursor:pointer;background:var(--panel);color:var(--ink)}
+.editdlg .acts .primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.editdlg .acts button:disabled{opacity:.55;cursor:not-allowed}
+.editdlg .acts button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.editdlg .estatus{font:500 12.5px/1.4 var(--body);color:var(--muted);margin-top:8px;min-height:1em}
 .schead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .stars{display:inline-flex;gap:2px;color:#e8a300}
 .stars svg{width:20px;height:20px}
@@ -1013,6 +1034,56 @@ function profile(d){const ref=REFS[state.ref], where=[d.city,d.county?d.county+"
    ${d.prim.length?`<dt>Primary</dt><dd>${d.prim.map(esc).join("; ")}</dd>`:""}
    ${d.sec.length?`<dt>Also does</dt><dd>${d.sec.map(esc).join("; ")}</dd>`:""}
    <dt>Fab capability</dt><dd>${d.c.length?d.c.map(k=>esc(CAPN[k]||k)).join("; "):"Not mapped to a fab capability"}</dd></dl>`;}
+/* ---------- suggest an edit: comments popup that opens a prefilled email ----------
+   The site is static, so Send opens the visitor's mail client through a mailto link.
+   Only fields the page already shows publicly go in the body (no contact name, revenue, NAICS or certifications). */
+const EDIT_TO="ubuffalo.csca@gmail.com", EDIT_MAX=1200, MAILTO_MAX=1900;
+const editBtn=d=>`<button type="button" class="editbtn" data-id="${d.id}" title="Suggest a change to this company" aria-label="Suggest a change to ${esc(d.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>`;
+function editDetails(d,short){
+  const cap=a=>short&&a.length>3?a.slice(0,3).join("; ")+` (+${a.length-3} more)`:a.join("; ");
+  return [["Company",d.n],["SCAN ID",d.sid],["Tier",TIERN[d.t]||d.tl||"Unclassified"],["Sector",d.s],["Type",d.type],
+    ["Location",[d.city,d.county?d.county+" County":"",d.st].filter(Boolean).join(", ")],["Address",d.a],["Website",d.href||d.w],
+    ["Primary",cap(d.prim)],["Also does",cap(d.sec)],["Fab capability",cap(d.c.map(k=>CAPN[k]||k))]]
+    .filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join("\n");}
+function editMail(d,comment,from){
+  const subject=`SCAN: change request for ${d.n}`, page=location.origin+location.pathname;
+  const body=(c,short)=>`Requested change:\n${c||"(no comment entered)"}\n\n${from?`From: ${from}\n\n`:""}Company details as shown on SCAN:\n${editDetails(d,short)}\n\nPage: ${page}`;
+  const url=b=>`mailto:${EDIT_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(b)}`;
+  let text=body(comment,false), href=url(text);
+  if(href.length>MAILTO_MAX){text=body(comment,true); href=url(text);}
+  let c=comment, cut=false;
+  while(href.length>MAILTO_MAX&&c.length>40){c=c.slice(0,Math.floor(c.length*.85)); cut=true; href=url(body(c+" [cut for length]",true));}
+  return {subject,href,full:body(comment,false),cut};}
+let editDlg=null;
+function openEditReq(d,opener){
+  if(!d) return;
+  if(!editDlg){
+    editDlg=document.createElement("dialog"); editDlg.className="editdlg"; editDlg.setAttribute("aria-labelledby","edittitle");
+    editDlg.innerHTML=`<form method="dialog"><h2 id="edittitle">Suggest a change</h2><p class="help" id="editfor"></p>
+      <label for="editcmt">What should change?</label><textarea id="editcmt" maxlength="${EDIT_MAX}" placeholder="For example: new address, wrong sector, missing capability, broken website link." required></textarea>
+      <div class="cnt" id="editcnt" aria-live="polite"></div>
+      <label for="editfrom">Your name and email (optional, so we can follow up)</label><input id="editfrom" type="text" maxlength="120" autocomplete="email">
+      <div class="estatus" id="editstat" role="status"></div>
+      <div class="acts"><button type="button" id="editcopy">Copy message</button><button type="button" id="editcancel">Cancel</button><button type="submit" class="primary" id="editsend" value="send">Send email</button></div></form>`;
+    document.body.appendChild(editDlg);
+    const ta=editDlg.querySelector("#editcmt"), cnt=editDlg.querySelector("#editcnt"), send=editDlg.querySelector("#editsend");
+    const upd=()=>{cnt.textContent=`${ta.value.length} of ${EDIT_MAX} characters`; send.disabled=!ta.value.trim();};
+    ta.addEventListener("input",upd); editDlg._upd=upd;
+    editDlg.querySelector("#editcancel").onclick=()=>editDlg.close();
+    editDlg.querySelector("form").addEventListener("submit",e=>{e.preventDefault();
+      const m=editMail(editDlg._d,ta.value.trim(),editDlg.querySelector("#editfrom").value.trim());
+      location.href=m.href;
+      editDlg.querySelector("#editstat").textContent=(m.cut?"Your comment was long, so the email was shortened. Use Copy message to paste the full text. ":"")+`Your email app should open now. If nothing happens, use Copy message and send it to ${EDIT_TO}.`;});
+    editDlg.querySelector("#editcopy").onclick=async()=>{const m=editMail(editDlg._d,ta.value.trim(),editDlg.querySelector("#editfrom").value.trim()), st=editDlg.querySelector("#editstat");
+      try{await navigator.clipboard.writeText(`To: ${EDIT_TO}\nSubject: ${m.subject}\n\n${m.full}`); st.textContent=`Copied. Paste it into an email to ${EDIT_TO}.`;}
+      catch(_){st.textContent=`Copy was blocked by the browser. Please email ${EDIT_TO} with the subject "${m.subject}".`;}};
+    editDlg.addEventListener("close",()=>{if(editDlg._op&&document.contains(editDlg._op)) editDlg._op.focus();});
+  }
+  editDlg._d=d; editDlg._op=opener;
+  editDlg.querySelector("#editfor").textContent=`${d.n}. Your note goes to the SCAN team at ${EDIT_TO} with this company's listed details attached.`;
+  editDlg.querySelector("#editcmt").value=""; editDlg.querySelector("#editstat").textContent=""; editDlg._upd();
+  editDlg.showModal(); editDlg.querySelector("#editcmt").focus();
+}
 /* ---------- company scorecard ----------
    Score out of 5 stars, shown when a single company is selected. Three parts:
      Location, up to 4:
@@ -1187,7 +1258,7 @@ function renderCapInfo(){
   if(state.coSel!=null){
     const d=CO[state.coSel], zs=activeZones().sort((a,b)=>ZNUM[a]-ZNUM[b]);
     const bk=state.back?`<button type="button" class="backbtn" id="backbtn"><span aria-hidden="true">←</span> Back to ${esc(state.back.tier!=null&&state.back.sector?`${TIERN[state.back.tier]||"Unclassified"} in ${state.back.sector}`:state.back.tier!=null?(TIERN[state.back.tier]||"Unclassified"):state.back.sector)} suppliers</button>`:"";
-    el.innerHTML=bk+`<div class="ihead"><div class="eyebrow">Company</div><h3 tabindex="-1">${esc(d.n)}</h3>
+    el.innerHTML=bk+`<div class="ihead"><div class="eyebrow">Company</div><h3 tabindex="-1" class="coname"><span>${esc(d.n)}</span>${editBtn(d)}</h3>
       <div class="l2" style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px">${tpill(d.t)}<span class="loc">${esc(loc(d))}</span>${inCorridor(d)?'<span class="ctag">Corridor</span>':""}${sited(d)&&state.showDist?`<span>${distTxt(d)} from ${esc(REFS[state.ref].s)}</span>`:""}</div>
       <p class="help">${esc(d.s)}${d.prim.length?" · "+d.prim.map(esc).join("; "):""}</p></div>
       ${scorecard(d)}
@@ -1230,6 +1301,7 @@ function renderCapInfo(){
   const ss=el.querySelector("#supsort"); if(ss) ss.onchange=e=>{state.sort=e.target.value;renderCapInfo();renderZoneList();el.querySelector("#supsort").focus();};
   const dt=el.querySelector("#droptier"); if(dt) dt.onclick=()=>{openSector(state.sector,{tier:null}); focusDetails();};
   const ds=el.querySelector("#dropsector"); if(ds) ds.onclick=()=>{openTier(state.tsel,{sector:null}); focusDetails();};
+  el.querySelectorAll(".editbtn").forEach(b=>b.onclick=()=>openEditReq(CO[+b.dataset.id],b));
   const bb=el.querySelector("#backbtn"); if(bb) bb.onclick=()=>{const b=state.back; b.tier!=null?openTier(b.tier,{source:"back",scroll:b.scroll,sector:b.sector||null}):openSector(b.sector,{source:"back",scroll:b.scroll,tier:null}); focusDetails();};
   const so=el.querySelector("#stmtonly"); if(so) so.onchange=e=>{state.stmtOnly=e.target.checked;renderCapInfo();renderZoneList();el.querySelector("#stmtonly").focus();};
 }
