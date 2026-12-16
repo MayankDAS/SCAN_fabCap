@@ -1,12 +1,18 @@
-name: Update data from the master Google Sheet
+name: Update data from the master listing
 
-# One step update: edit the master Google Sheet, then either wait for the
-# nightly run or press "Run workflow" on the Actions tab. This job rebuilds the
-# page data (committed to main, so GitHub Pages updates) and rewrites the
-# published Google Sheet that Tableau Public refreshes from once a day.
+# One step update. The master Tech Hub listing lives in one of two places:
+#
+#   Box     (Excel Online). Used when the BOX_* secrets are set. Checked every
+#           15 minutes; the build only runs when the workbook bytes changed.
+#   Google  the master Google Sheet (MASTER_SHEET_ID). Used when no Box secret
+#           is set. Checked nightly.
+#
+# Either way the job rebuilds the page data (committed to main, so GitHub Pages
+# updates) and rewrites the published Google Sheet that Tableau Public reads.
 on:
   schedule:
-    - cron: "17 7 * * *"    # 07:17 UTC = 2:17 AM Eastern (3:17 AM during daylight saving)
+    - cron: "*/15 * * * *"  # Box poll (skipped when Box is not set up)
+    - cron: "17 7 * * *"    # nightly, 2:17 AM Eastern (3:17 AM during daylight saving)
   workflow_dispatch:
     inputs:
       force:
@@ -28,21 +34,64 @@ jobs:
       GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
       MASTER_SHEET_ID: ${{ secrets.MASTER_SHEET_ID }}
       PUBLISHED_SHEET_ID: ${{ secrets.PUBLISHED_SHEET_ID }}
+      BOX_CLIENT_ID: ${{ secrets.BOX_CLIENT_ID }}
+      BOX_CLIENT_SECRET: ${{ secrets.BOX_CLIENT_SECRET }}
+      BOX_SUBJECT_TYPE: ${{ secrets.BOX_SUBJECT_TYPE }}
+      BOX_SUBJECT_ID: ${{ secrets.BOX_SUBJECT_ID }}
+      BOX_FILE_ID: ${{ secrets.BOX_FILE_ID }}
+      BOX_SHARED_LINK: ${{ secrets.BOX_SHARED_LINK }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.12" }
-      - run: pip install pandas openpyxl google-auth requests
-      - name: Check secrets
+      - name: Pick source
+        id: src
         run: |
-          for s in GOOGLE_SERVICE_ACCOUNT_JSON MASTER_SHEET_ID PUBLISHED_SHEET_ID; do
+          if [ -n "$BOX_CLIENT_ID" ] || [ -n "$BOX_SHARED_LINK" ]; then src=box; else src=google; fi
+          run=true
+          # The 15 minute tick is only for Box; Google keeps its nightly run.
+          if [ "$src" = google ] && [ "${{ github.event.schedule }}" = "*/15 * * * *" ]; then run=false; fi
+          echo "source=$src" >> "$GITHUB_OUTPUT"
+          echo "run=$run"    >> "$GITHUB_OUTPUT"
+          echo "Source: $src  run: $run"
+      - uses: actions/checkout@v5
+        if: steps.src.outputs.run == 'true'
+      - uses: actions/setup-python@v6
+        if: steps.src.outputs.run == 'true'
+        with: { python-version: "3.12" }
+      - if: steps.src.outputs.run == 'true'
+        run: pip install pandas openpyxl google-auth requests
+      - name: Check secrets
+        if: steps.src.outputs.run == 'true'
+        run: |
+          need="GOOGLE_SERVICE_ACCOUNT_JSON PUBLISHED_SHEET_ID"
+          [ "${{ steps.src.outputs.source }}" = google ] && need="$need MASTER_SHEET_ID"
+          for s in $need; do
             [ -n "${!s}" ] || { echo "Missing secret $s"; exit 1; }
           done
+
+      # ---- Box: download, then skip if this exact workbook was already published
+      - name: Download from Box
+        id: box
+        if: steps.src.outputs.run == 'true' && steps.src.outputs.source == 'box'
+        run: python scripts/box_fetch.py --out "$RUNNER_TEMP/listing.xlsx"
+      - name: Seen this version?
+        id: seen
+        if: steps.box.outcome == 'success'
+        uses: actions/cache/restore@v4
+        with:
+          path: .box-seen
+          key: box-listing-${{ steps.box.outputs.sha256 }}
+          lookup-only: true
+
       - name: Build and publish
         id: sync
-        run: python scripts/sync_google.py ${{ inputs.force && '--force' || '' }}
+        if: >-
+          steps.src.outputs.run == 'true' &&
+          (steps.src.outputs.source == 'google' || steps.seen.outputs.cache-hit != 'true' || inputs.force)
+        run: |
+          args="${{ inputs.force && '--force' || '' }}"
+          if [ "${{ steps.src.outputs.source }}" = box ]; then args="$args --local-xlsx $RUNNER_TEMP/listing.xlsx"; fi
+          python scripts/sync_google.py $args
       - name: Build report
-        if: always()
+        if: always() && steps.sync.outcome != 'skipped'
         run: '[ -f build_report.txt ] && cat build_report.txt >> "$GITHUB_STEP_SUMMARY" || true'
       - name: Commit page data
         if: steps.sync.outputs.changed == 'true'
@@ -51,5 +100,18 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/suppliers.json tableau/suppliers.xlsx tableau/supplier_capabilities.xlsx
           git diff --cached --quiet && { echo "No file changes"; exit 0; }
-          git commit -m "Data update from the master Google Sheet ($(date -u +%Y-%m-%d))"
+          git commit -m "Data update from the master listing in ${{ steps.src.outputs.source == 'box' && 'Box' || 'the Google Sheet' }} ($(date -u +%Y-%m-%d))"
           git push
+
+      # Remember the workbook only after a clean run, so a failed build retries next tick.
+      - name: Mark version as published
+        if: steps.sync.outcome == 'success' && steps.src.outputs.source == 'box'
+        run: echo "${{ steps.box.outputs.sha256 }}" > .box-seen
+      - if: steps.sync.outcome == 'success' && steps.src.outputs.source == 'box'
+        uses: actions/cache/save@v4
+        with:
+          path: .box-seen
+          key: box-listing-${{ steps.box.outputs.sha256 }}
+      - name: Clean up
+        if: always()
+        run: rm -f "$RUNNER_TEMP/listing.xlsx"
