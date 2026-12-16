@@ -1,0 +1,14 @@
+name = "scan-chat"
+main = "scan-chat-worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://mayankdas.github.io,https://raw.githack.com"
+DATA_URL = "https://mayankdas.github.io/SCAN_fabCap/data/suppliers.json"
+# MODEL = "claude-opus-5-5"   # optional override; default is set in assets/chat/scan_core.js
+
+# Optional, recommended for a public page: 20 Claude calls per minute per visitor IP (one question can take 2 to 4 calls).
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
