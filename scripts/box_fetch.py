@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Download the Tech Hub listing workbook from Box, for sync_google.py.
+Download the Tech Hub listing workbook from Box, for box_to_master.py.
 
 The listing is edited in Excel Online and saved in Box. Every save makes a new
 Box version. The workflow runs this on a schedule, hashes the bytes, and only
-runs the build and publish when the hash is new.
+copies it into the master Google Sheet when the hash is new.
 
 Two ways to reach the file. Set one in GitHub secrets:
 

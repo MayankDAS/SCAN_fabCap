@@ -3,12 +3,13 @@ name: Update data from the master listing
 # One step update. The master Tech Hub listing lives in one of two places:
 #
 #   Box     (Excel Online). Used when the BOX_* secrets are set. Checked every
-#           15 minutes; the build only runs when the workbook bytes changed.
-#   Google  the master Google Sheet (MASTER_SHEET_ID). Used when no Box secret
-#           is set. Checked nightly.
+#           15 minutes. When the workbook bytes changed, it is copied into the
+#           master Google Sheet (MASTER_SHEET_ID) and the normal sync follows.
+#   Google  the master Google Sheet edited directly. Checked nightly.
 #
-# Either way the job rebuilds the page data (committed to main, so GitHub Pages
-# updates) and rewrites the published Google Sheet that Tableau Public reads.
+# The normal sync reads the master Google Sheet, rebuilds the page data
+# (committed to main, so GitHub Pages updates) and rewrites the published
+# Google Sheet that Tableau Public reads.
 on:
   schedule:
     - cron: "*/15 * * * *"  # Box poll (skipped when Box is not set up)
@@ -61,8 +62,7 @@ jobs:
       - name: Check secrets
         if: steps.src.outputs.run == 'true'
         run: |
-          need="GOOGLE_SERVICE_ACCOUNT_JSON PUBLISHED_SHEET_ID"
-          [ "${{ steps.src.outputs.source }}" = google ] && need="$need MASTER_SHEET_ID"
+          need="GOOGLE_SERVICE_ACCOUNT_JSON MASTER_SHEET_ID PUBLISHED_SHEET_ID"
           for s in $need; do
             [ -n "${!s}" ] || { echo "Missing secret $s"; exit 1; }
           done
@@ -81,15 +81,17 @@ jobs:
           key: box-listing-${{ steps.box.outputs.sha256 }}
           lookup-only: true
 
+      - name: Copy Box workbook into the master Google Sheet
+        id: master
+        if: steps.seen.outcome == 'success' && (steps.seen.outputs.cache-hit != 'true' || inputs.force)
+        run: python scripts/box_to_master.py --xlsx "$RUNNER_TEMP/listing.xlsx" ${{ inputs.force && '--force' || '' }}
+
       - name: Build and publish
         id: sync
         if: >-
           steps.src.outputs.run == 'true' &&
-          (steps.src.outputs.source == 'google' || steps.seen.outputs.cache-hit != 'true' || inputs.force)
-        run: |
-          args="${{ inputs.force && '--force' || '' }}"
-          if [ "${{ steps.src.outputs.source }}" = box ]; then args="$args --local-xlsx $RUNNER_TEMP/listing.xlsx"; fi
-          python scripts/sync_google.py $args
+          (steps.src.outputs.source == 'google' || steps.master.outcome == 'success')
+        run: python scripts/sync_google.py ${{ inputs.force && '--force' || '' }}
       - name: Build report
         if: always() && steps.sync.outcome != 'skipped'
         run: '[ -f build_report.txt ] && cat build_report.txt >> "$GITHUB_STEP_SUMMARY" || true'
@@ -100,10 +102,10 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/suppliers.json tableau/suppliers.xlsx tableau/supplier_capabilities.xlsx
           git diff --cached --quiet && { echo "No file changes"; exit 0; }
-          git commit -m "Data update from the master listing in ${{ steps.src.outputs.source == 'box' && 'Box' || 'the Google Sheet' }} ($(date -u +%Y-%m-%d))"
+          git commit -m "Data update from the master ${{ steps.src.outputs.source == 'box' && 'listing in Box' || 'Google Sheet' }} ($(date -u +%Y-%m-%d))"
           git push
 
-      # Remember the workbook only after a clean run, so a failed build retries next tick.
+      # Remember the workbook only after a clean run, so a failure retries next tick.
       - name: Mark version as published
         if: steps.sync.outcome == 'success' && steps.src.outputs.source == 'box'
         run: echo "${{ steps.box.outputs.sha256 }}" > .box-seen

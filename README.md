@@ -81,12 +81,12 @@ Clicking a tier tile in the Tableau dashboard (the KPI sheets: Tier 1, Tier 2, T
 
 Edit the **master Tech Hub listing** only. It can live in **Box** (edited in Excel Online) or in the **master Google Sheet**. The workflow uses Box whenever a `BOX_*` secret is set, otherwise the Google Sheet.
 
-* **Box:** checked every 15 minutes. Each run downloads the workbook and hashes it; if that exact workbook was already published, the run stops in about 20 seconds. So a save in Excel Online reaches the dashboard and the published sheet within about 15 to 20 minutes (GitHub can delay scheduled runs at busy times).
+* **Box:** checked every 15 minutes. Each run downloads the workbook and hashes it; if that exact workbook was already handled, the run stops in about 20 seconds. A new workbook is checked with the normal build (and refused if it has under 80% of the live supplier count), then copied tab by tab into the **master Google Sheet** (`scripts/box_to_master.py`: values only, same tab names, master tabs the workbook lacks are left alone). The normal sync below then runs from the master. So a save in Excel Online reaches the master, the dashboard and the published sheet within about 15 to 20 minutes (GitHub can delay scheduled runs at busy times). In Box mode, edits made directly in the master Google Sheet are overwritten by the next Box change.
 * **Google Sheet:** checked nightly at about 2 AM Eastern.
 * Either way, **Actions > Update data from the master listing > Run workflow** runs it at once.
 
 The workflow (`.github/workflows/sync-data.yml`, scripts `scripts/box_fetch.py` and `scripts/sync_google.py`):
-1. downloads the master (Box app or shared link, or the Google service account),
+1. downloads the master Google Sheet through the Google service account (in Box mode, after the Box copy above),
 2. runs `build_dashboard_data.py` (cleaning, privacy filter, capability mapping); if the build finds an error, nothing is published and GitHub emails the failure,
 3. commits `data/suppliers.json` and `tableau/*.xlsx` to main, so the HTML dashboard updates within minutes,
 4. rewrites the **published Google Sheet** (tabs `Suppliers` and `Capabilities`, public fields only). Tableau Public refreshes from it once a day, or at once with **Request update** on the viz page.
@@ -95,8 +95,7 @@ If nothing changed for any supplier, the run stops without committing or publish
 
 Secrets (Settings > Secrets and variables > Actions):
 
-* Always: `GOOGLE_SERVICE_ACCOUNT_JSON`, `PUBLISHED_SHEET_ID`.
-* Google master: `MASTER_SHEET_ID`.
+* Always: `GOOGLE_SERVICE_ACCOUNT_JSON`, `MASTER_SHEET_ID`, `PUBLISHED_SHEET_ID`. In Box mode the service account needs **Editor** on the master (Viewer is enough otherwise).
 * Box master, option A (Box app, file stays private): `BOX_CLIENT_ID`, `BOX_CLIENT_SECRET`, `BOX_SUBJECT_ID` (enterprise id), `BOX_FILE_ID` (the number in `https://<x>.box.com/file/<id>`), optional `BOX_SUBJECT_TYPE` (`enterprise` by default, or `user`). Create a Custom App with **Client Credentials Grant** in the Box Developer Console, have the Box admin authorize it, then share the workbook with the app's `AutomationUser_...@boxdevedition.com` address as Viewer.
 * Box master, option B (no Box app): `BOX_SHARED_LINK`, a shared link with access **People with the link**. Anyone who holds the link can download the whole master, withheld columns included, so prefer option A.
 
