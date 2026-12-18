@@ -40,6 +40,17 @@ blocks it.
 column of both Tableau workbooks, and into the page footer. Matching footers
 mean matching data.
 
+## New intake form entries by email
+
+`.github/workflows/form-intake.yml` runs `scripts/form_intake.py` daily at 12:00 UTC. It reads the Google Form response sheet, keeps responses newer than the watermark in `data/form_intake_state.json`, maps them into the 23 master listing columns and emails an HTML table plus `.xlsx` and `.csv` attachments to `MAIL_TO` (default mdas4@buffalo.edu). No new responses, no email.
+
+* Copied from the form: name, address, city, county, state, ZIP, date, supplier type, primary and secondary capabilities, website, contact name and email.
+* Derived: Latitude and Longitude (US Census geocoder, then OpenStreetMap), Industry_Sector and Tier Classification (similarity vote over the current master suppliers, with a Support Organization override for schools and non profits), and the Maps URL from the coordinates. Weak matches are highlighted yellow.
+* Left blank (not on the form): Markets_Served, Materials_Worked, Production_Specialization, Contact_Phone, Capability statement URL.
+* Secrets: `FORM_SHEET_ID` (share the response sheet with the service account as Viewer), `SMTP_USER`, `SMTP_PASSWORD` (Gmail app password), optional `FORM_SHEET_TAB`, `SMTP_HOST`, `SMTP_PORT`, `MAIL_TO`.
+* First run sends every response so far. To start from today instead, run `python scripts/form_intake.py --init` once and commit the state file. Run workflow with a `since` date to resend.
+* Local preview: `python scripts/form_intake.py --local-csv responses.csv --dry-run --out preview`.
+
 ## Capability mapping
 
 The cutaway lights fab zones from 18 fixed capability keys. The workbook

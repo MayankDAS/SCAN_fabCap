@@ -1,0 +1,58 @@
+name: Email new intake form entries
+
+# Once a day: read the SCAN intake Google Form response sheet, map responses
+# newer than the saved watermark into the 23 master listing columns, and email
+# them to MAIL_TO for pasting into the Master Tech Hub listing Excel in Box.
+# No new responses means no email and no commit.
+on:
+  schedule:
+    - cron: "0 12 * * *"    # 12:00 UTC = 7 AM Eastern (8 AM during daylight saving)
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Resend responses after this date (YYYY-MM-DD). Blank = only new ones."
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: form-intake
+  cancel-in-progress: false
+
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    env:
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      FORM_SHEET_ID: ${{ secrets.FORM_SHEET_ID }}
+      FORM_SHEET_TAB: ${{ secrets.FORM_SHEET_TAB }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      MAIL_TO: ${{ secrets.MAIL_TO || 'mdas4@buffalo.edu' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install pandas openpyxl google-auth requests
+      - name: Check secrets
+        run: |
+          for s in GOOGLE_SERVICE_ACCOUNT_JSON FORM_SHEET_ID SMTP_USER SMTP_PASSWORD; do
+            [ -n "${!s}" ] || { echo "Missing secret $s"; exit 1; }
+          done
+      - name: Map new responses and email
+        id: intake
+        run: python scripts/form_intake.py ${{ inputs.since && format('--since {0}', inputs.since) || '' }}
+      - name: Save watermark
+        if: steps.intake.outputs.sent == 'true'
+        run: |
+          git config user.name  "SCAN data bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/form_intake_state.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Form intake watermark ($(date -u +%Y-%m-%d))"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

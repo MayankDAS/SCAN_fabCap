@@ -7,3 +7,7 @@ data/*.csv
 Tech_Hub_Company_Listing.xlsx
 *_Company_Listing.xlsx
 build_report.txt
+
+# Form intake previews (hold contact emails)
+form_intake_out/
+__pycache__/
